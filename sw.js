@@ -1,5 +1,5 @@
 // MyTasks スマホ版：画面ファイルを端末に保存して、電波が弱くても起動できるようにする
-const CACHE = "mytasks3-pages-v3";
+const CACHE = "mytasks3-pages-v301";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));

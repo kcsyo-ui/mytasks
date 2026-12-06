@@ -433,33 +433,6 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
           <button id="sCalForce" class="btn" title="全イベントを確認し直します（カレンダー側で手動削除した場合など）">完全再同期</button>
         </div>
         <div class="kv">最終同期：<b id="sLastCal">-</b></div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
-        <label class="flbl">Ver2（Gemini版）が作ったイベントを削除</label>
-        <div class="row">
-          <input id="sV2Cal" class="field grow" type="text" value="MyTasksDB">
-          <button id="sV2Clean" class="btn danger">旧イベント削除</button>
-        </div>
-        <div class="kv">※ 3.0 が作ったイベントは削除しません。Ver2 の定期トリガーを止めてから実行してください。</div>
-      </div>
-
-      <div class="card set">
-        <h3>📥 Gemini版（Ver2.x）から移行</h3>
-        <p class="desc">Ver2 のスプレッドシート（Tasks / Completed / Projects）を読み込みます。</p>
-        <label class="flbl">Ver2 スプレッドシートの URL</label>
-        <div class="row"><input id="sV2Url" class="field grow" type="url" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
-        <div class="row">
-          <div class="radio">
-            <label><input type="radio" name="impMode" value="merge" checked>追加</label>
-            <label><input type="radio" name="impMode" value="replace">置き換え</label>
-          </div>
-          <button id="sV2Import" class="btn primary">取り込む</button>
-        </div>
-        <label class="flbl">JSON ファイル（PC版 mytasks_pc_v245_data.json / 3.0 のバックアップ）</label>
-        <div class="row">
-          <input id="sJsonFile" class="grow" type="file" accept=".json,application/json">
-          <button id="sJsonImport" class="btn">JSONを取り込む</button>
-        </div>
-        <div class="kv">「追加」は同じ期限・業務名・内容のタスクを重複させません。「置き換え」は直前に自動バックアップします。</div>
       </div>
 
       <div class="card set">
@@ -479,6 +452,13 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
           <a id="sFolder" class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener">フォルダを開く</a>
         </div>
         <div class="kv">データ件数：<b id="sCounts">-</b></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+        <label class="flbl">バックアップから復元（フォルダ内 backups の JSON ファイル）</label>
+        <div class="row">
+          <input id="sJsonFile" class="grow" type="file" accept=".json,application/json">
+          <button id="sJsonImport" class="btn danger">復元する</button>
+        </div>
+        <div class="kv">今のデータは復元前に自動でバックアップされます。</div>
       </div>
 
       <div class="card set web-only">
@@ -572,7 +552,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
             <label><input type="radio" name="theme" value="dark">ダーク</label>
           </div>
         </div>
-        <div class="kv">MyTasks <b id="sVer">3.0.0</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
+        <div class="kv">MyTasks <b id="sVer">3.0.1</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
       </div>
 
     </div>
@@ -1545,44 +1525,24 @@ var BOOT = null;
     };
     $("sCalSync").onclick = function () { requestCalSync({}); };
     $("sCalForce").onclick = function () { requestCalSync({ force: true }); };
-    $("sV2Clean").onclick = function () {
-      var name = $("sV2Cal").value.trim() || "MyTasksDB";
-      if (!confirm("カレンダー「" + name + "」から Ver2 形式のイベントを削除します。よろしいですか？")) return;
-      var btn = this;
-      run("cleanupV2CalendarEvents", [name], function (r) {
-        toast("🗑 旧イベント " + r.deleted + "件を削除しました" + (r.remain ? "（残り" + r.remain + "件はもう一度実行）" : ""));
-      }, btn);
-    };
-
-    // 管理：インポート
-    var mode = function () { return document.querySelector('input[name="impMode"]:checked').value; };
+    // 管理：バックアップから復元
     var afterImport = function (res) {
       setServerData(res, true);
       var r = res.importResult;
-      toast("📥 取り込み完了（" + r.mode + "）：タスク" + r.tasks + "件・完了済" + r.completed + "件");
+      toast("♻ 復元しました：タスク" + r.tasks + "件・完了済" + r.completed + "件");
       S.calDirty = true; scheduleAutoCal(); updateSyncPill();
-    };
-    var confirmReplace = function () {
-      return mode() !== "replace" || confirm("現在のデータを取り込むデータで置き換えます（直前に自動バックアップします）。よろしいですか？");
-    };
-    $("sV2Import").onclick = function () {
-      var url = $("sV2Url").value.trim();
-      if (!url) { toast("スプレッドシートの URL を入力してください", false, true); return; }
-      if (!confirmReplace()) return;
-      var btn = this;
-      waitSaved(function () { run("importFromV2Sheet", [url, mode()], afterImport, btn); });
     };
     $("sJsonImport").onclick = function () {
       var f = $("sJsonFile").files[0];
       if (!f) { toast("JSON ファイルを選んでください", false, true); return; }
       if (f.size > 5 * 1024 * 1024) { toast("ファイルが大きすぎます（5MBまで）", false, true); return; }
-      if (!confirmReplace()) return;
+      if (!confirm("今のデータを「" + f.name + "」の内容で置き換えます（今のデータは自動でバックアップされます）。よろしいですか？")) return;
       var btn = this;
       var rd = new FileReader();
       rd.onload = function () {
         var obj;
         try { obj = JSON.parse(rd.result); } catch (e) { toast("JSON の形式が正しくありません", false, true); return; }
-        waitSaved(function () { run("importJson", [obj, mode()], afterImport, btn); });
+        waitSaved(function () { run("importJson", [obj, "replace"], afterImport, btn); });
       };
       rd.readAsText(f, "utf-8");
     };
