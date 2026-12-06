@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5b5bf6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<title>MyTasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f8; --surface:#ffffff; --surface2:#f7f8fb; --surface3:#eef0f6;
+  --border:#e4e7ef; --border2:#d6dae5;
+  --text:#0f1222; --text2:#3b4256; --muted:#7a8196;
+  --accent:#5b5bf6; --accent2:#8b5cf6; --accent-soft:rgba(91,91,246,.12);
+  --over:#e5484d; --over-soft:#fdecec; --over-text:#b42328;
+  --today:#f5a524; --today-soft:#fff5e0; --today-text:#9a5b00;
+  --soon:#3b82f6; --soon-soft:#e8f0fe; --soon-text:#1d4fb8;
+  --later:#94a3b8; --later-soft:#f1f3f8; --later-text:#475069;
+  --ok:#12b886;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06);
+  --shadow-lg:0 10px 40px rgba(16,24,40,.18);
+  --radius:14px;
+  --pj-l:42%; --pj-bg-a:.13;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+body.dark{
+  --bg:#0a0c12; --surface:#131722; --surface2:#181d2a; --surface3:#1f2535;
+  --border:#232a3b; --border2:#2e364b;
+  --text:#eceef5; --text2:#c3c8d6; --muted:#8890a6;
+  --accent:#7c7cff; --accent2:#a78bfa; --accent-soft:rgba(124,124,255,.16);
+  --over:#ff6369; --over-soft:rgba(255,99,105,.13); --over-text:#ff9599;
+  --today:#ffb224; --today-soft:rgba(255,178,36,.13); --today-text:#ffcb6b;
+  --soon:#5b9dff; --soon-soft:rgba(91,157,255,.14); --soon-text:#93bcff;
+  --later:#6b7590; --later-soft:rgba(140,150,180,.10); --later-text:#aab2c8;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 18px rgba(0,0,0,.35);
+  --shadow-lg:0 10px 40px rgba(0,0,0,.6);
+  --pj-l:74%; --pj-bg-a:.16;
+}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{
+  font-family:"Inter","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Meiryo",sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;
+  padding-bottom:calc(92px + var(--safe-b));
+  transition:background .2s,color .2s;
+}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:var(--text)}
+.hidden{display:none!important}
+
+/* ===== App bar ===== */
+.appbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  border-bottom:1px solid var(--border);}
+.appbar-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.logo{width:30px;height:30px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;font-size:16px;
+  box-shadow:0 4px 12px rgba(91,91,246,.35)}
+.brand-name{font-family:Inter,sans-serif;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.ver{font-family:Inter,sans-serif;font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  padding:2px 6px;border-radius:99px}
+.spacer{flex:1}
+.sync-pill{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);
+  padding:5px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);max-width:44vw;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
+.sync-pill.saving .dot{background:var(--soon);animation:pulse 1s infinite}
+.sync-pill.error .dot{background:var(--over)}
+.sync-pill.offline .dot{background:var(--today)}
+@keyframes pulse{50%{opacity:.3}}
+.ibtn{height:34px;min-width:34px;padding:0 9px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:700;position:relative;flex-shrink:0;
+  transition:transform .1s,background .15s}
+.ibtn:hover{background:var(--surface2)}
+.ibtn:active{transform:scale(.95)}
+.ibtn .lbl{font-size:12px}
+.ibtn.calsync{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;
+  box-shadow:0 4px 14px rgba(91,91,246,.3)}
+.ibtn.calsync .badge{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--today);
+  border:2px solid var(--bg)}
+.ibtn.calsync.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.wrap{max-width:1280px;margin:0 auto;padding:12px}
+.page{display:none;animation:fadein .18s}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ===== Stats ===== */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 10px 8px;text-align:left;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .12s,border-color .15s}
+.stat:active{transform:scale(.97)}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.stat .n{font-family:Inter,sans-serif;font-size:22px;font-weight:800;line-height:1.1;color:var(--c)}
+.stat .l{font-size:11px;font-weight:700;color:var(--muted);margin-top:1px}
+.stat.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.stat.s-over{--c:var(--over)} .stat.s-today{--c:var(--today)} .stat.s-soon{--c:var(--soon)} .stat.s-all{--c:var(--accent)}
+
+/* ===== Toolbar ===== */
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.search{flex:1 1 180px;min-width:0;position:relative}
+.search input{width:100%;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--surface);padding:0 12px 0 34px;font-size:16px}
+.search svg{position:absolute;left:11px;top:11px;width:16px;height:16px;color:var(--muted)}
+.sel{height:38px;border-radius:11px;border:1px solid var(--border);background:var(--surface);padding:0 10px;font-size:14px;max-width:150px}
+.chip{height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;font-weight:700;color:var(--text2);white-space:nowrap}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg{display:flex;background:var(--surface3);border-radius:11px;padding:3px;height:38px}
+.seg button{padding:0 11px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.filter-note{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:-2px 2px 10px;flex-wrap:wrap}
+.filter-note b{color:var(--text)}
+.linkbtn{color:var(--accent);font-weight:700;font-size:12px}
+
+/* ===== Layout ===== */
+.split{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media (min-width:980px){
+  .split.v-both{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  .split.v-both .calcard{position:sticky;top:64px}
+}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+.card-t{font-weight:800;font-size:14px}
+.card-sub{font-size:12px;color:var(--muted);font-weight:600}
+
+/* ===== Task list ===== */
+.group{margin-bottom:14px}
+.group-h{display:flex;align-items:center;gap:8px;margin:0 4px 6px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.group-h .gdot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.group-h .cnt{font-family:Inter,sans-serif;background:var(--surface3);color:var(--text2);padding:0 7px;border-radius:99px;font-size:11px}
+.tasks{display:flex;flex-direction:column;gap:6px}
+.task{display:flex;align-items:flex-start;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:10px 10px 10px 12px;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,opacity .25s,background .15s}
+.task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.task.u-over{--c:var(--over)} .task.u-today{--c:var(--today)} .task.u-soon{--c:var(--soon)} .task.u-later{--c:var(--later)}
+.task.u-over{background:color-mix(in srgb,var(--over) 5%,var(--surface))}
+.task.u-today{background:color-mix(in srgb,var(--today) 7%,var(--surface))}
+.task:hover{border-color:var(--border2)}
+.task.leaving{opacity:0;transform:translateX(24px)}
+.task.notyet .ttl{color:var(--muted)}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;margin-top:1px;display:grid;place-items:center;
+  transition:all .15s;background:var(--surface)}
+.chk:hover{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.chk svg{width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;opacity:0}
+.chk.checked{background:var(--ok);border-color:var(--ok)}
+.chk.checked svg{opacity:1}
+.tbody{flex:1;min-width:0;cursor:pointer}
+.ttl{font-weight:700;font-size:14.5px;line-height:1.35;word-break:break-word}
+.tmeta{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;margin-top:4px;font-size:11.5px;color:var(--muted);font-weight:600}
+.pj{--h:220;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;
+  background:hsl(var(--h) 75% 55% / var(--pj-bg-a));color:hsl(var(--h) 60% var(--pj-l))}
+.due{font-weight:700;color:var(--text2)}
+.rel{font-weight:800;color:var(--c)}
+.task.u-later .rel{color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:3px}
+.tmemo{font-size:12px;color:var(--muted);margin-top:4px;white-space:pre-wrap;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;font-size:13px}
+.empty .big{font-size:34px;margin-bottom:6px}
+
+/* ===== Calendar ===== */
+.calcard{padding:0 0 10px}
+.cal-nav{display:flex;align-items:center;gap:6px;padding:12px 12px 8px;flex-wrap:wrap}
+.cal-range{font-family:Inter,"Noto Sans JP",sans-serif;font-weight:800;font-size:15px;letter-spacing:-.01em}
+.navbtn{height:32px;min-width:32px;padding:0 10px;border-radius:9px;background:var(--surface3);font-weight:700;font-size:12.5px}
+.legend{display:flex;gap:10px;font-size:11px;color:var(--muted);font-weight:600;padding:0 12px 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 8px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.wd{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:6px 0;background:var(--surface2);border-bottom:1px solid var(--border)}
+.wd.sun,.dn.sun{color:var(--over)} .wd.sat,.dn.sat{color:var(--soon)}
+.cell{min-height:92px;padding:3px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);cursor:pointer;
+  display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden;transition:background .12s}
+.cell:nth-child(7n){border-right:none}
+.cell:nth-last-child(-n+7){border-bottom:none}
+.cell:hover{background:var(--surface2)}
+.cell.alt{background:color-mix(in srgb,var(--surface3) 45%,transparent)}
+.cell.past{opacity:.72}
+.cell.sel{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.dn{font-family:Inter,sans-serif;font-size:11.5px;font-weight:700;padding:1px 3px;line-height:1.3;color:var(--text2)}
+.cell.today .dn span{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:99px;padding:0 6px}
+.ev{font-size:10.5px;font-weight:700;padding:2px 4px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;
+  background:var(--bg-c);color:var(--fg-c);border-left:3px solid var(--c)}
+.ev.u-over{--c:var(--over);--bg-c:var(--over-soft);--fg-c:var(--over-text)}
+.ev.u-today{--c:var(--today);--bg-c:var(--today-soft);--fg-c:var(--today-text)}
+.ev.u-soon{--c:var(--soon);--bg-c:var(--soon-soft);--fg-c:var(--soon-text)}
+.ev.u-later{--c:var(--later);--bg-c:var(--later-soft);--fg-c:var(--later-text)}
+.ev.range{opacity:.6;border-left-style:dotted}
+.more{font-size:10px;color:var(--muted);font-weight:700;padding-left:3px}
+.cal-hint{font-size:11px;color:var(--muted);padding:8px 12px 0}
+@media (max-width:520px){
+  .cell{min-height:74px;padding:2px}
+  .ev{font-size:9.5px;padding:1px 3px;border-left-width:2px}
+  .wrap{padding:10px 8px}
+  .stat .n{font-size:20px}
+  .brand-name{font-size:16px}
+  .ibtn .lbl{display:none}
+  .ibtn.calsync .lbl{display:inline}
+  #btnUndo,#btnTheme{display:none!important}
+  .sync-pill{max-width:36vw;padding:5px 8px}
+  .seg button{padding:0 8px}
+}
+
+/* ===== Completed ===== */
+.done-day{font-size:12px;font-weight:800;color:var(--muted);margin:14px 4px 6px}
+.done-row{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin-bottom:6px}
+.done-row .ttl{text-decoration:line-through;text-decoration-color:var(--muted);color:var(--text2);font-size:13.5px}
+.done-ic{width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center;flex-shrink:0}
+.done-ic svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none}
+.sbtn{height:30px;padding:0 10px;border-radius:9px;background:var(--surface3);font-size:12px;font-weight:700;white-space:nowrap}
+.sbtn.danger{color:var(--over)}
+
+/* ===== Settings ===== */
+.set-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:980px){.set-grid{grid-template-columns:1fr 1fr}}
+.set{padding:14px}
+.set h3{margin:0 0 4px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.set p.desc{margin:0 0 12px;font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.row > .grow{flex:1 1 160px;min-width:0}
+.field{width:100%;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);padding:0 11px;font-size:16px}
+textarea.field{height:auto;padding:9px 11px;resize:vertical;min-height:72px;line-height:1.55}
+#eMemo{resize:none;overflow-y:hidden;min-height:84px;max-height:60vh;transition:height .08s}
+.btn{height:40px;padding:0 14px;border-radius:10px;font-weight:700;font-size:13px;background:var(--surface3);white-space:nowrap;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 14px rgba(91,91,246,.28)}
+.btn.danger{background:var(--over-soft);color:var(--over-text)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.5;pointer-events:none}
+.kv{font-size:12px;color:var(--muted);margin:2px 0}
+.kv b{color:var(--text2)}
+.toggle{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:10px}
+.toggle input{display:none}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--border2);position:relative;transition:background .2s;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle input:checked + .sw{background:var(--accent)}
+.toggle input:checked + .sw::after{transform:translateX(18px)}
+.pj-row{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border)}
+.pj-row:last-child{border-bottom:none}
+.pj-row .name{flex:1;font-weight:700;font-size:13.5px}
+.mini{width:30px;height:30px;border-radius:8px;background:var(--surface3);font-size:13px;font-weight:700}
+.mini.del{color:var(--over)}
+.token-box{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--surface3);padding:10px;border-radius:10px;word-break:break-all;margin-bottom:10px;user-select:all}
+.radio{display:flex;gap:6px}
+.radio label{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:0 10px;height:40px;border:1px solid var(--border);border-radius:10px;cursor:pointer}
+.radio input{accent-color:var(--accent)}
+a{color:var(--accent);font-weight:700}
+.warn-box{font-size:12px;background:var(--today-soft);color:var(--today-text);padding:9px 11px;border-radius:10px;margin-bottom:10px;line-height:1.55}
+
+/* ===== Bottom nav + FAB ===== */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));z-index:50;display:flex;gap:4px;padding:5px;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 16px;border-radius:13px;color:var(--muted);font-size:10.5px;font-weight:700;min-width:70px}
+.nav button svg{width:20px;height:20px}
+.nav button.on{color:var(--accent);background:var(--accent-soft)}
+.nav .nb{font-family:Inter,sans-serif;font-size:9px;background:var(--over);color:#fff;border-radius:99px;padding:0 5px;margin-left:2px}
+.fab{position:fixed;right:max(16px,calc(50% - 624px));bottom:calc(14px + var(--safe-b));z-index:51;width:56px;height:56px;border-radius:18px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;
+  box-shadow:0 10px 28px rgba(91,91,246,.45);transition:transform .15s}
+.fab:active{transform:scale(.92)}
+.fab svg{width:26px;height:26px;stroke-width:2.6}
+@media (max-width:520px){
+  .nav{left:12px;transform:none}
+  .nav button{min-width:58px;padding:6px 10px}
+}
+
+/* ===== Sheet (modal) ===== */
+.backdrop{position:fixed;inset:0;background:rgba(6,8,15,.5);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.backdrop.open{display:flex;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:8px 16px calc(16px + var(--safe-b));
+  max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:up .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (min-width:640px){
+  .backdrop{align-items:center}
+  .sheet{border-radius:20px;padding:8px 20px 20px}
+}
+.grab{width:40px;height:4px;border-radius:99px;background:var(--border2);margin:2px auto 10px}
+.sheet h2{margin:0 0 12px;font-size:17px;font-weight:800}
+.flbl{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 4px 2px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px}
+.fgrid .full{grid-column:1/-1}
+.title-in{font-size:17px!important;font-weight:700;height:46px!important}
+.quick{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.quick button{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--surface3);color:var(--text2)}
+.sheet-foot{display:flex;gap:8px;margin-top:16px;align-items:center}
+.sheet-foot .grow{flex:1}
+
+/* ===== Toast ===== */
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);z-index:200;opacity:0;pointer-events:none;
+  background:#151a28;color:#fff;border-radius:13px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:12px;
+  box-shadow:var(--shadow-lg);font-size:13px;font-weight:600;max-width:calc(100vw - 24px);transition:all .22s}
+body.dark .toast{background:#e9ebf3;color:#0f1222}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast .act{color:#a5a6ff;font-weight:800;white-space:nowrap}
+body.dark .toast .act{color:#4b4bdc}
+.toast.err{background:#b42328;color:#fff}
+
+body:not(.desktop) .desk-only{display:none!important}
+body:not(.pages) .pages-only{display:none!important}
+body:not(.desktop):not(.pages) .conn-only{display:none!important}
+body.desktop .web-only,body.pages .web-only{display:none!important}
+/* スマホ版（GitHub Pages）の接続設定画面 */
+.setup{position:fixed;inset:0;z-index:400;background:var(--bg);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px}
+.setup-box{width:min(520px,100%);background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px;box-shadow:var(--shadow-lg)}
+.setup-box h1{margin:12px 0 4px;font-size:21px;font-weight:900;letter-spacing:-.02em}
+.setup-box ol{margin:6px 0 4px;padding-left:20px;font-size:12.5px;color:var(--text2);line-height:1.8}
+.setup-msg{font-size:13px;font-weight:700;margin-top:12px;min-height:20px}
+.setup-msg.ok{color:var(--ok)} .setup-msg.ng{color:var(--over)}
+.boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:300;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<div id="boot" class="boot"><div style="text-align:center">
+  <div class="logo" style="width:52px;height:52px;font-size:28px;border-radius:15px;margin:0 auto 14px">✓</div>
+  <div id="bootMsg">読み込み中…</div>
+  <div id="bootBtns" class="row hidden" style="justify-content:center;margin-top:14px">
+    <button id="bootRetry" class="btn primary">再試行</button>
+    <button id="bootSetup" class="btn conn-only">接続設定</button>
+  </div></div></div>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="brand">
+      <div class="logo">✓</div>
+      <div class="brand-name">MyTasks</div>
+      <span class="ver" id="verChip">3.0</span>
+    </div>
+    <div class="spacer"></div>
+    <div id="syncPill" class="sync-pill" title="保存状態"><span class="dot"></span><span id="syncText">準備中</span></div>
+    <button id="btnUndo" class="ibtn hidden" title="元に戻す"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button id="btnReload" class="ibtn" title="最新データを読み込む"><svg class="i"><use href="#i-sync"/></svg></button>
+    <button id="btnCal" class="ibtn calsync" title="Googleカレンダーへ同期"><svg class="i"><use href="#i-cal"/></svg><span class="lbl">同期</span><span id="calBadge" class="badge hidden"></span></button>
+    <button id="btnTheme" class="ibtn" title="テーマ切替"><svg class="i"><use id="themeIcon" href="#i-moon"/></svg></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ========== タスク ========== -->
+  <section id="pageTasks" class="page active">
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input id="fq" type="search" placeholder="タスク・メモを検索" autocomplete="off">
+      </div>
+      <select id="fProject" class="sel"></select>
+      <button id="fActionable" class="chip" title="着手日を過ぎたタスクだけ表示">▶ 着手可能</button>
+      <div class="seg" id="viewSeg">
+        <button data-v="list">一覧</button>
+        <button data-v="both">両方</button>
+        <button data-v="cal">カレンダー</button>
+      </div>
+    </div>
+    <div id="filterNote" class="filter-note hidden"></div>
+
+    <div id="split" class="split v-both">
+      <div id="listCol"></div>
+      <div id="calCol" class="card calcard">
+        <div class="cal-nav">
+          <div class="cal-range" id="calRange"></div>
+          <div class="spacer"></div>
+          <button class="navbtn" data-cal="-1">‹ 前週</button>
+          <button class="navbtn" data-cal="0">今日</button>
+          <button class="navbtn" data-cal="1">翌週 ›</button>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--over)"></i>超過</span>
+          <span><i style="background:var(--today)"></i>今日</span>
+          <span><i style="background:var(--soon)"></i>3日以内</span>
+          <span><i style="background:var(--later)"></i>余裕</span>
+        </div>
+        <div id="cal" class="cal"></div>
+        <div class="cal-hint">先週を含む4週間 ・ 日付タップで絞り込み ・ 予定タップで編集</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 完了済 ========== -->
+  <section id="pageDone" class="page">
+    <div class="toolbar">
+      <div class="search">
+        <svg class="i"><use href="#i-search"/></svg>
+        <input id="dq" type="search" placeholder="完了済みを検索" autocomplete="off">
+      </div>
+      <button id="btnClearDone" class="chip">🗑 履歴をすべて削除</button>
+    </div>
+    <div id="doneList"></div>
+  </section>
+
+  <!-- ========== 管理 ========== -->
+  <section id="pageSettings" class="page">
+    <div class="set-grid">
+
+      <div class="card set">
+        <h3>📅 Googleカレンダー同期</h3>
+        <p class="desc">保存とは別に、変わったタスクだけをカレンダーへ反映します。</p>
+        <div class="row">
+          <div class="grow"><label class="flbl">同期先カレンダー名（無ければ自動作成）</label>
+            <input id="sCalName" class="field" type="text" maxlength="100"></div>
+        </div>
+        <div class="row"><button id="sCalNameSave" class="btn">カレンダー名を保存</button></div>
+        <label class="toggle"><input id="sAutoCal" type="checkbox"><span class="sw"></span>変更後に自動で同期（数秒後・バックグラウンド）</label>
+        <div class="row">
+          <button id="sCalSync" class="btn primary">今すぐ同期</button>
+          <button id="sCalForce" class="btn" title="全イベントを確認し直します（カレンダー側で手動削除した場合など）">完全再同期</button>
+        </div>
+        <div class="kv">最終同期：<b id="sLastCal">-</b></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+        <label class="flbl">Ver2（Gemini版）が作ったイベントを削除</label>
+        <div class="row">
+          <input id="sV2Cal" class="field grow" type="text" value="MyTasksDB">
+          <button id="sV2Clean" class="btn danger">旧イベント削除</button>
+        </div>
+        <div class="kv">※ 3.0 が作ったイベントは削除しません。Ver2 の定期トリガーを止めてから実行してください。</div>
+      </div>
+
+      <div class="card set">
+        <h3>📥 Gemini版（Ver2.x）から移行</h3>
+        <p class="desc">Ver2 のスプレッドシート（Tasks / Completed / Projects）を読み込みます。</p>
+        <label class="flbl">Ver2 スプレッドシートの URL</label>
+        <div class="row"><input id="sV2Url" class="field grow" type="url" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+        <div class="row">
+          <div class="radio">
+            <label><input type="radio" name="impMode" value="merge" checked>追加</label>
+            <label><input type="radio" name="impMode" value="replace">置き換え</label>
+          </div>
+          <button id="sV2Import" class="btn primary">取り込む</button>
+        </div>
+        <label class="flbl">JSON ファイル（PC版 mytasks_pc_v245_data.json / 3.0 のバックアップ）</label>
+        <div class="row">
+          <input id="sJsonFile" class="grow" type="file" accept=".json,application/json">
+          <button id="sJsonImport" class="btn">JSONを取り込む</button>
+        </div>
+        <div class="kv">「追加」は同じ期限・業務名・内容のタスクを重複させません。「置き換え」は直前に自動バックアップします。</div>
+      </div>
+
+      <div class="card set">
+        <h3>🗂 業務名</h3>
+        <div class="row">
+          <input id="sNewPj" class="field grow" type="text" placeholder="新しい業務名">
+          <button id="sAddPj" class="btn primary">追加</button>
+        </div>
+        <div id="pjList"></div>
+      </div>
+
+      <div class="card set">
+        <h3>💾 データ・バックアップ</h3>
+        <p class="desc">データはドライブの「MyTasks3」フォルダに JSON で保存されます。毎日の定期処理で自動バックアップ（14世代）。</p>
+        <div class="row">
+          <button id="sBackup" class="btn">今すぐバックアップ</button>
+          <a id="sFolder" class="btn" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener">フォルダを開く</a>
+        </div>
+        <div class="kv">データ件数：<b id="sCounts">-</b></div>
+      </div>
+
+      <div class="card set web-only">
+        <h3>⏰ 定期実行（トリガー）</h3>
+        <p class="desc">日付が変わった時の【今日〆】【超過】の付け替え・バックアップ・通知をまとめて設定します。</p>
+        <div class="fgrid">
+          <div><label class="flbl">毎日の同期＋バックアップ</label><select id="sDailyHour" class="field"></select></div>
+          <div><label class="flbl">MacroDroid 通知</label><select id="sNotifyHour" class="field"></select></div>
+        </div>
+        <div style="height:10px"></div>
+        <label class="toggle"><input id="sHourly" type="checkbox" checked><span class="sw"></span>1時間ごとに未同期の変更をカレンダーへ反映</label>
+        <div class="row"><button id="sTrig" class="btn primary">トリガーを設定</button></div>
+        <div class="kv" id="sTrigState">-</div>
+      </div>
+
+      <div class="card set web-only">
+        <h3>💻 PC常駐アプリ連携</h3>
+        <p class="desc">PCアプリ（MyTasks3_Desktop）から接続するためのトークンです。API用デプロイ（アクセス：全員）の URL と組み合わせて使います。</p>
+        <div id="sDeskTokenBox" class="token-box hidden"></div>
+        <div class="row">
+          <button id="sDeskTokenNew" class="btn primary">トークン発行</button>
+          <button id="sDeskTokenDel" class="btn danger">無効化</button>
+        </div>
+        <div class="kv">状態：<b id="sDeskTokenState">-</b>（発行時の1回だけ表示。PCアプリの接続設定に貼り付け）</div>
+      </div>
+
+      <div class="card set web-only">
+        <h3>📱 スマホ版（バナーなし）連携</h3>
+        <p class="desc">GitHub Pages に置いたスマホ版から接続するためのトークンです。API用デプロイ（アクセス：全員）の URL と組み合わせて使います。</p>
+        <div id="sMobTokenBox" class="token-box hidden"></div>
+        <div class="row">
+          <button id="sMobTokenNew" class="btn primary">トークン発行</button>
+          <button id="sMobTokenDel" class="btn danger">無効化</button>
+        </div>
+        <div class="kv">状態：<b id="sMobTokenState">-</b>（発行時の1回だけ表示。スマホ版の接続設定に貼り付け）</div>
+      </div>
+
+      <div class="card set pages-only">
+        <h3>📱 この端末の接続</h3>
+        <div class="kv">接続先：<b id="pUrl">-</b></div>
+        <div style="height:10px"></div>
+        <div class="row">
+          <button id="pSetup" class="btn">接続設定を変更</button>
+          <button id="pForget" class="btn danger">この端末から接続情報を削除</button>
+        </div>
+        <div class="kv">スマホを人に貸す・手放す時は「削除」してください。紛失時はブラウザ版の管理タブでトークンを無効化。</div>
+      </div>
+
+      <div class="card set desk-only">
+        <h3>💻 PCアプリ</h3>
+        <label class="toggle"><input id="dAutostart" type="checkbox"><span class="sw"></span>Windows 起動時に自動で起動（トレイに常駐）</label>
+        <label class="toggle"><input id="dNotify" type="checkbox"><span class="sw"></span>毎朝・起動時に「今日〆／超過」を通知</label>
+        <div class="kv">表示／非表示：<b id="dHkShow">Ctrl+Alt+T</b> ・ すぐ追加：<b id="dHkAdd">Ctrl+Alt+N</b></div>
+        <div class="kv">接続先：<b id="dUrl">-</b></div>
+        <div style="height:10px"></div>
+        <div class="row">
+          <button id="dSetup" class="btn">接続設定を変更</button>
+          <button id="dQuit" class="btn danger">アプリを終了</button>
+        </div>
+        <div class="kv">ウィンドウの × はトレイに隠れるだけです。完全に終了するのはこのボタンかトレイメニューから。</div>
+      </div>
+
+      <div class="card set web-only">
+        <h3>📱 MacroDroid 連携</h3>
+        <label class="flbl">Webhook URL（スクリプトプロパティに保存・画面には伏せ字表示）</label>
+        <div class="row">
+          <input id="sHook" class="field grow" type="url" placeholder="https://trigger.macrodroid.com/...">
+        </div>
+        <div class="row">
+          <button id="sHookSave" class="btn">保存</button>
+          <button id="sHookTest" class="btn">テスト送信</button>
+          <button id="sHookDel" class="btn danger">削除</button>
+        </div>
+        <div class="kv">現在：<b id="sHookState">-</b></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+        <label class="flbl">取得用 API（MacroDroid から読みに行く場合のみ）</label>
+        <div id="sTokenBox" class="token-box hidden"></div>
+        <div class="row">
+          <button id="sTokenNew" class="btn">トークン発行</button>
+          <button id="sTokenDel" class="btn danger">無効化</button>
+        </div>
+        <div class="kv">状態：<b id="sTokenState">-</b>（発行時の1回だけ表示されます）</div>
+      </div>
+
+      <div class="card set">
+        <h3>🎨 表示</h3>
+        <div class="row">
+          <div class="radio" id="themeRadio">
+            <label><input type="radio" name="theme" value="auto">自動</label>
+            <label><input type="radio" name="theme" value="light">ライト</label>
+            <label><input type="radio" name="theme" value="dark">ダーク</label>
+          </div>
+        </div>
+        <div class="kv">MyTasks <b id="sVer">3.0.0</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<nav class="nav">
+  <button data-tab="tasks" class="on"><svg class="i"><use href="#i-list"/></svg><span>タスク<span id="navCnt"></span></span></button>
+  <button data-tab="done"><svg class="i"><use href="#i-done"/></svg><span>完了済</span></button>
+  <button data-tab="settings"><svg class="i"><use href="#i-gear"/></svg><span>管理</span></button>
+</nav>
+<button id="fab" class="fab" title="タスクを追加 (N)"><svg class="i"><use href="#i-plus"/></svg></button>
+
+<!-- タスク編集シート -->
+<div id="sheetBg" class="backdrop">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <h2 id="sheetTitle">新しいタスク</h2>
+    <div class="fgrid">
+      <div class="full">
+        <label class="flbl">何を（タスク内容）</label>
+        <input id="eTask" class="field title-in" type="text" placeholder="例：請求書チェック・提出" maxlength="200">
+      </div>
+      <div>
+        <label class="flbl">業務名</label>
+        <select id="eProject" class="field"></select>
+      </div>
+      <div>
+        <label class="flbl">繰り返し</label>
+        <select id="eRepeat" class="field">
+          <option value="なし">なし</option>
+          <option value="毎週">毎週</option>
+          <option value="隔週">隔週</option>
+          <option value="毎月○日">毎月○日</option>
+          <option value="毎月月末">毎月月末</option>
+        </select>
+      </div>
+      <div class="full" id="eRepeatDayWrap">
+        <label class="flbl">毎月の指定日（1〜31）</label>
+        <input id="eRepeatDay" class="field" type="number" min="1" max="31" value="1">
+      </div>
+      <div>
+        <label class="flbl">いつまでに（期限）</label>
+        <input id="eDue" class="field" type="date">
+      </div>
+      <div>
+        <label class="flbl">着手日（任意）</label>
+        <input id="eStart" class="field" type="date">
+      </div>
+      <div class="full quick" id="quickDue">
+        <button data-q="0">今日</button><button data-q="1">明日</button><button data-q="fri">今週金曜</button>
+        <button data-q="7">1週間後</button><button data-q="eom">月末</button>
+      </div>
+      <div class="full">
+        <label class="flbl">メモ（任意）</label>
+        <textarea id="eMemo" class="field" rows="3" placeholder="補足事項など"></textarea>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button id="eDelete" class="btn danger">削除</button>
+      <button id="eComplete" class="btn ok">✓ 完了</button>
+      <div class="grow"></div>
+      <button id="eCancel" class="btn">キャンセル</button>
+      <button id="eSave" class="btn primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="pagesSetup" class="setup hidden">
+  <div class="setup-box">
+    <div class="logo" style="width:48px;height:48px;font-size:26px;border-radius:14px">✓</div>
+    <h1>MyTasks に接続</h1>
+    <p class="desc" style="font-size:12.5px;color:var(--muted);margin:0 0 8px">ブラウザ版と同じデータを使います。最初に1回だけ設定してください。</p>
+    <ol>
+      <li>GAS の「API用デプロイ」（アクセス：全員）の URL（…/exec）</li>
+      <li>ブラウザ版の管理タブ →「📱 スマホ版（バナーなし）連携」で発行したトークン（mtm_…）</li>
+    </ol>
+    <label class="flbl" style="margin-top:14px">API用デプロイの URL</label>
+    <input id="psUrl" class="field" type="url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" autocomplete="off">
+    <label class="flbl" style="margin-top:12px">スマホ版用トークン</label>
+    <input id="psTok" class="field" type="password" placeholder="mtm_…" spellcheck="false" autocomplete="off">
+    <div class="row" style="margin-top:16px">
+      <button id="psTest" class="btn">接続テスト</button>
+      <div class="spacer"></div>
+      <button id="psCancel" class="btn hidden">キャンセル</button>
+      <button id="psSave" class="btn primary">保存して開始</button>
+    </div>
+    <div id="psMsg" class="setup-msg"></div>
+    <div class="kv" style="margin-top:8px">トークンはこのスマホのブラウザ内にだけ保存されます。</div>
+  </div>
+</div>
+
+<div id="toast" class="toast"><span id="toastMsg"></span><button id="toastAct" class="act hidden">元に戻す</button></div>
+
+<script>
+window.MT_PAGES = true;
+(function () {
+  var KEY = "mytasks3_conn";
+  function conn() {
+    try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); return c && c.url && c.token ? c : null; } catch (e) { return null; }
+  }
+  function post(c, fn, args) {
+    // Content-Type を付けない（text/plain）ことで、GAS へ直接 POST できる
+    return fetch(c.url, {
+      method: "POST", redirect: "follow", cache: "no-store", credentials: "omit",
+      body: JSON.stringify({ token: c.token, fn: fn, args: args || [] })
+    }).then(function (r) { return r.text(); }).then(function (t) {
+      try { return JSON.parse(t); } catch (e) {
+        throw new Error(/<html/i.test(t) ? "Google のログイン画面が返りました。API用デプロイ（アクセス：全員）の URL か確認してください" : "サーバーの応答を読み取れませんでした");
+      }
+    }, function (e) {
+      throw new Error(navigator.onLine === false ? "オフラインです" : "接続できません（URL・電波を確認）");
+    });
+  }
+  function mk(ok, ng) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === "withSuccessHandler") return function (f) { return mk(f, ng); };
+      if (name === "withFailureHandler") return function (f) { return mk(ok, f); };
+      if (typeof name !== "string" || name === "then") return undefined;
+      return function () {
+        var args = Array.prototype.slice.call(arguments);
+        var c = conn();
+        if (!c) { if (ng) ng(new Error("接続設定がまだです")); return; }
+        post(c, name, args).then(function (o) {
+          if (o && o.ok) { if (ok) ok(o.result); }
+          else { var e = new Error((o && o.error) || "エラー"); e.auth = !!(o && o.auth === false); if (ng) ng(e); }
+        }).catch(function (e) { if (ng) ng(e); });
+      };
+    } });
+  }
+  window.google = { script: { run: mk(null, null) } };
+  window.MT_PAGES_API = {
+    conn: conn,
+    test: function (url, token) { return post({ url: url, token: token }, "getAppData", []); },
+    save: function (url, token) { localStorage.setItem(KEY, JSON.stringify({ url: url, token: token })); },
+    clear: function () { localStorage.removeItem(KEY); localStorage.removeItem("mt3_pending"); }
+  };
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+})();
+</script>
+<script>
+var BOOT = null;
+</script>
+<script>
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------------
+  // 定数・状態
+  // ------------------------------------------------------------------
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var LS_PENDING = "mt3_pending";
+  var LS_PREFS = "mt3_prefs";
+  var COMPLETED_LIMIT = 500;
+  var IS_DESKTOP = !!window.MT_DESKTOP;
+  var IS_PAGES = !!window.MT_PAGES;
+
+  var S = {
+    data: { tasks: [], completed: [], projects: [], settings: {} },
+    pending: [],
+    inflight: null,
+    undo: [],
+    calWant: null,
+    calBusy: false,
+    calDirty: false,
+    lastCalSync: "",
+    lastPull: 0,
+    retryT: null,
+    retryDelay: 3000,
+    autoCalT: null,
+    tab: "tasks",
+    f: { q: "", project: "", actionable: false, urg: "", date: null },
+    calStart: null,
+    editId: null,
+    prefs: { theme: "auto", view: "both" },
+    admin: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function lsGet(k, def) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ }
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // ------------------------------------------------------------------
+  // 日付
+  // ------------------------------------------------------------------
+  function fmt(d) {
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function parse(s) {
+    var p = String(s).split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function today() { return fmt(new Date()); }
+  function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return fmt(d); }
+  function diffDays(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+  function md(s) { var d = parse(s); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + WD[d.getDay()] + ")"; }
+  function urg(due) {
+    var n = diffDays(today(), due);
+    if (n < 0) return "over";
+    if (n === 0) return "today";
+    if (n <= 3) return "soon";
+    return "later";
+  }
+  function relLabel(due) {
+    var n = diffDays(today(), due);
+    if (n < 0) return (-n) + "日超過";
+    if (n === 0) return "今日";
+    if (n === 1) return "明日";
+    if (n === 2) return "明後日";
+    return n + "日後";
+  }
+  function defaultCalStart() {
+    var d = new Date(); d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - 7);
+    d.setDate(d.getDate() - d.getDay());
+    return d;
+  }
+
+  function calcNextDue(dueStr, type, repeatDay) {
+    var dt = parse(dueStr), y = dt.getFullYear(), m = dt.getMonth(), next;
+    if (type === "毎週") next = new Date(y, m, dt.getDate() + 7);
+    else if (type === "隔週") next = new Date(y, m, dt.getDate() + 14);
+    else if (type === "毎月○日") {
+      var td = Number(repeatDay) || dt.getDate();
+      var lastC = new Date(y, m + 1, 0).getDate();
+      var cand = new Date(y, m, Math.min(td, lastC));
+      if (cand > dt) next = cand;
+      else next = new Date(y, m + 1, Math.min(td, new Date(y, m + 2, 0).getDate()));
+    } else if (type === "毎月月末") {
+      var lc = new Date(y, m + 1, 0).getDate();
+      next = dt.getDate() < lc ? new Date(y, m, lc) : new Date(y, m + 1, new Date(y, m + 2, 0).getDate());
+    } else return null;
+    return fmt(next);
+  }
+
+  function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function hue(name) {
+    var h = 0; name = String(name);
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+    return h;
+  }
+
+  // ------------------------------------------------------------------
+  // 操作（ops）のローカル適用：サーバーの applyOp_ と同じ動き
+  // ------------------------------------------------------------------
+  function sortTasks(arr) {
+    arr.sort(function (a, b) {
+      if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+      if (a.project !== b.project) return a.project < b.project ? -1 : 1;
+      return a.task < b.task ? -1 : (a.task > b.task ? 1 : 0);
+    });
+  }
+  function applyOpLocal(d, op) {
+    var i;
+    switch (op.type) {
+      case "upsertTask":
+        i = d.tasks.findIndex(function (x) { return x.id === op.task.id; });
+        if (i >= 0) d.tasks[i] = clone(op.task); else d.tasks.push(clone(op.task));
+        break;
+      case "deleteTask":
+        d.tasks = d.tasks.filter(function (x) { return x.id !== op.id; });
+        break;
+      case "addCompleted":
+        if (!d.completed.some(function (x) { return x.id === op.rec.id; })) d.completed.unshift(clone(op.rec));
+        d.completed = d.completed.slice(0, COMPLETED_LIMIT);
+        break;
+      case "deleteCompleted":
+        d.completed = d.completed.filter(function (x) { return x.id !== op.id; });
+        break;
+      case "clearCompleted":
+        d.completed = [];
+        break;
+      case "setProjects":
+        if (op.projects && op.projects.length) d.projects = op.projects.slice();
+        break;
+      case "setSettings":
+        d.settings = Object.assign({}, d.settings, op.settings);
+        break;
+    }
+    sortTasks(d.tasks);
+  }
+
+  // ------------------------------------------------------------------
+  // 保存（操作キュー → サーバー）
+  // ------------------------------------------------------------------
+  function commit(ops, msg, undoOps) {
+    ops.forEach(function (op) { applyOpLocal(S.data, op); });
+    S.pending = S.pending.concat(ops);
+    lsSet(LS_PENDING, S.pending);
+    S.calDirty = true;
+    if (undoOps) {
+      S.undo.push({ label: msg, ops: undoOps });
+      if (S.undo.length > 20) S.undo.shift();
+    }
+    renderAll();
+    if (msg) toast(msg, !!undoOps);
+    flush();
+    scheduleAutoCal();
+  }
+
+  function flush() {
+    if (S.inflight || !S.pending.length) { updateSyncPill(); return; }
+    var batch = S.pending.slice();
+    S.inflight = batch;
+    updateSyncPill();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        // 送信中に追加された操作だけを残す
+        S.pending = S.pending.slice(batch.length);
+        S.inflight = null;
+        S.retryDelay = 3000;
+        lsSet(LS_PENDING, S.pending);
+        setServerData(res, true);
+        if (S.pending.length) flush(); else trySyncCal();
+      })
+      .withFailureHandler(function (err) {
+        S.inflight = null;
+        updateSyncPill(err);
+        clearTimeout(S.retryT);
+        S.retryT = setTimeout(flush, S.retryDelay);
+        S.retryDelay = Math.min(S.retryDelay * 2, 60000);
+      })
+      .applyOps(batch);
+  }
+
+  function setServerData(res, keepPending) {
+    if (!res || !res.data) return;
+    var d = res.data;
+    if (keepPending) S.pending.forEach(function (op) { applyOpLocal(d, op); });
+    S.data = d;
+    if (res.lastCalSync) S.lastCalSync = res.lastCalSync;
+    S.lastPull = Date.now();
+    S.syncedAt = res.syncedAt;
+    renderAll();
+    updateSyncPill();
+  }
+
+  function pull() {
+    if (S.inflight || S.pending.length) { flush(); return; }
+    S.pulling = true; updateSyncPill();
+    google.script.run
+      .withSuccessHandler(function (res) { S.pulling = false; setServerData(res, true); })
+      .withFailureHandler(function (err) { S.pulling = false; updateSyncPill(err); })
+      .getAppData();
+  }
+
+  function updateSyncPill(err) {
+    var pill = $("syncPill"), t = $("syncText");
+    pill.className = "sync-pill";
+    if (err) {
+      pill.classList.add(navigator.onLine === false ? "offline" : "error");
+      t.textContent = (navigator.onLine === false ? "オフライン" : "保存失敗") + "・未保存 " + S.pending.length + "件（自動再送）";
+      pill.title = String(err && err.message || err);
+    } else if (S.inflight || S.pulling) {
+      pill.classList.add("saving");
+      t.textContent = S.inflight ? "保存中…" : "読込中…";
+    } else if (S.pending.length) {
+      pill.classList.add("saving");
+      t.textContent = "未保存 " + S.pending.length + "件";
+    } else {
+      t.textContent = "保存済み " + (S.syncedAt ? S.syncedAt.slice(0, 5) : "");
+      pill.title = "保存状態";
+    }
+    $("calBadge").classList.toggle("hidden", !S.calDirty);
+    $("btnUndo").classList.toggle("hidden", !S.undo.length);
+  }
+
+  // ------------------------------------------------------------------
+  // カレンダー同期
+  // ------------------------------------------------------------------
+  function requestCalSync(opt) {
+    opt = opt || {};
+    S.calWant = { force: !!opt.force, silent: !!opt.silent && !(S.calWant && !S.calWant.silent) };
+    if (!opt.silent) $("btnCal").classList.add("busy");
+    trySyncCal();
+  }
+  function trySyncCal() {
+    if (!S.calWant || S.calBusy || S.inflight || S.pending.length) return;
+    var o = S.calWant; S.calWant = null; S.calBusy = true;
+    $("btnCal").classList.add("busy");
+    google.script.run
+      .withSuccessHandler(function (st) {
+        S.calBusy = false; S.calDirty = false;
+        S.lastCalSync = st.lastCalSync || S.lastCalSync;
+        $("btnCal").classList.remove("busy");
+        var ch = st.created + st.updated + st.deleted;
+        if (!o.silent) {
+          toast("📅 同期完了：追加" + st.created + "・更新" + st.updated + "・削除" + st.deleted +
+            "（" + (st.ms / 1000).toFixed(1) + "秒）" + (st.pending ? " 残り" + st.pending + "件は後で反映" : ""));
+        } else if (ch) {
+          toast("📅 カレンダーに反映しました（" + ch + "件）");
+        }
+        updateSyncPill(); renderSettingsStatic();
+        trySyncCal();
+      })
+      .withFailureHandler(function (err) {
+        S.calBusy = false;
+        $("btnCal").classList.remove("busy");
+        toast("カレンダー同期エラー：" + (err && err.message || err), false, true);
+      })
+      .syncCalendarNow(o.force);
+  }
+  function scheduleAutoCal() {
+    if (!S.data.settings || S.data.settings.autoCalSync === false) return;
+    clearTimeout(S.autoCalT);
+    S.autoCalT = setTimeout(function () { requestCalSync({ silent: true }); }, 4000);
+  }
+
+  // ------------------------------------------------------------------
+  // トースト
+  // ------------------------------------------------------------------
+  var toastT;
+  function toast(msg, withUndo, isErr) {
+    var el = $("toast");
+    $("toastMsg").textContent = msg;
+    $("toastAct").classList.toggle("hidden", !withUndo);
+    el.classList.toggle("err", !!isErr);
+    el.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { el.classList.remove("show"); }, withUndo ? 6000 : (isErr ? 7000 : 3200));
+  }
+  function doUndo() {
+    var u = S.undo.pop();
+    if (!u) return;
+    $("toast").classList.remove("show");
+    commit(u.ops, null, null);
+    toast("↩ 元に戻しました");
+  }
+
+  // ------------------------------------------------------------------
+  // タスク操作
+  // ------------------------------------------------------------------
+  function findTask(id) { return S.data.tasks.find(function (t) { return t.id === id; }); }
+
+  function completeTask(id) {
+    var t = findTask(id);
+    if (!t) return;
+    var orig = clone(t);
+    var now = new Date();
+    var rec = {
+      id: newId("c_"), task_id: t.id,
+      completed_at: today() + " " + ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2),
+      due: t.due, start_date: t.start_date || "", project: t.project, task: t.task,
+      repeat: t.repeat || "なし", repeat_day: t.repeat_day || "", memo: t.memo || ""
+    };
+    var ops = [{ type: "addCompleted", rec: rec }];
+    var msg;
+    if (t.repeat && t.repeat !== "なし") {
+      var nx = clone(t);
+      var nextDue = calcNextDue(t.due, t.repeat, t.repeat_day);
+      if (t.start_date) {
+        var lead = diffDays(t.start_date, t.due);
+        nx.start_date = addDays(nextDue, -lead);
+      }
+      nx.due = nextDue;
+      ops.push({ type: "upsertTask", task: nx });
+      msg = "✓ 完了「" + t.task + "」→ 次回 " + md(nextDue);
+    } else {
+      ops.push({ type: "deleteTask", id: t.id });
+      msg = "✓ 完了「" + t.task + "」";
+    }
+    commit(ops, msg, [{ type: "deleteCompleted", id: rec.id }, { type: "upsertTask", task: orig }]);
+  }
+
+  function animateComplete(id, btn) {
+    btn.classList.add("checked");
+    var row = btn.closest(".task");
+    setTimeout(function () { if (row) row.classList.add("leaving"); }, 120);
+    setTimeout(function () { completeTask(id); }, 380);
+  }
+
+  // ------------------------------------------------------------------
+  // 描画
+  // ------------------------------------------------------------------
+  function renderAll() {
+    refreshProjectSelects();
+    renderStats();
+    if (S.tab === "tasks") { renderList(); renderCal(); }
+    if (S.tab === "done") renderDone();
+    if (S.tab === "settings") renderSettingsStatic();
+    var n = S.data.tasks.filter(function (t) { var u = urg(t.due); return u === "over" || u === "today"; }).length;
+    $("navCnt").innerHTML = n ? '<span class="nb">' + n + "</span>" : "";
+    updateSyncPill();
+  }
+
+  function passBaseFilter(t) {
+    var f = S.f;
+    if (f.actionable && t.start_date && t.start_date > today()) return false;
+    if (f.project && t.project !== f.project) return false;
+    if (f.q) {
+      var q = f.q.toLowerCase();
+      if ((t.task + " " + t.memo + " " + t.project).toLowerCase().indexOf(q) < 0) return false;
+    }
+    return true;
+  }
+  function onDate(t, d) {
+    if (t.start_date && t.start_date <= t.due) return t.start_date <= d && d <= t.due;
+    return t.due === d;
+  }
+
+  var reportT;
+  function reportDesktop(c) {
+    if (!IS_DESKTOP) return;
+    clearTimeout(reportT);
+    reportT = setTimeout(function () {
+      var urgent = S.data.tasks.filter(function (t) { var u = urg(t.due); return u === "over" || u === "today"; })
+        .slice(0, 6).map(function (t) { return (urg(t.due) === "over" ? "超過 " : "今日 ") + t.task; });
+      google.script.run.withFailureHandler(function () {}).desk_report({
+        over: c.over, today: c.today, soon: c.soon, total: S.data.tasks.length, date: today(), urgent: urgent,
+        pending: S.pending.length
+      });
+    }, 400);
+  }
+
+  function renderStats() {
+    var c = { over: 0, today: 0, soon: 0 };
+    S.data.tasks.forEach(function (t) { var u = urg(t.due); if (c[u] !== undefined) c[u]++; });
+    reportDesktop(c);
+    var items = [
+      ["over", "期限超過", c.over], ["today", "今日", c.today], ["soon", "3日以内", c.soon], ["", "すべて", S.data.tasks.length]
+    ];
+    $("stats").innerHTML = items.map(function (it) {
+      var on = S.f.urg === it[0] && it[0] !== "";
+      return '<button class="stat s-' + (it[0] || "all") + (on ? " on" : "") + '" data-urg="' + it[0] + '">' +
+        '<div class="n">' + it[2] + '</div><div class="l">' + it[1] + "</div></button>";
+    }).join("");
+  }
+
+  function taskHtml(t) {
+    var u = urg(t.due), td = today();
+    var notyet = t.start_date && t.start_date > td;
+    var meta = '<span class="pj" style="--h:' + hue(t.project) + '">' + esc(t.project) + "</span>" +
+      '<span class="due">' + md(t.due) + '</span><span class="rel">' + relLabel(t.due) + "</span>";
+    if (t.start_date) meta += '<span class="tag">' + (notyet ? "⏳" : "▶") + "着手 " + md(t.start_date) + "</span>";
+    if (t.repeat && t.repeat !== "なし") meta += '<span class="tag">🔁' + esc(t.repeat === "毎月○日" ? "毎月" + t.repeat_day + "日" : t.repeat) + "</span>";
+    return '<div class="task u-' + u + (notyet ? " notyet" : "") + '" data-id="' + esc(t.id) + '">' +
+      '<button class="chk" data-act="done" title="完了にする"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></button>' +
+      '<div class="tbody" data-act="edit"><div class="ttl">' + esc(t.task) + '</div><div class="tmeta">' + meta + "</div>" +
+      (t.memo ? '<div class="tmemo">' + esc(t.memo) + "</div>" : "") + "</div></div>";
+  }
+
+  function renderList() {
+    var list = S.data.tasks.filter(passBaseFilter);
+    if (S.f.urg) list = list.filter(function (t) { return urg(t.due) === S.f.urg; });
+    if (S.f.date) list = list.filter(function (t) { return onDate(t, S.f.date); });
+
+    // 絞り込み表示
+    var conds = [];
+    if (S.f.urg) conds.push({ over: "期限超過", today: "今日", soon: "3日以内" }[S.f.urg]);
+    if (S.f.date) conds.push(md(S.f.date));
+    if (S.f.project) conds.push(S.f.project);
+    if (S.f.actionable) conds.push("着手可能");
+    if (S.f.q) conds.push("「" + S.f.q + "」");
+    var note = $("filterNote");
+    if (conds.length) {
+      note.classList.remove("hidden");
+      note.innerHTML = "絞り込み：<b>" + esc(conds.join(" ・ ")) + "</b>（" + list.length + "件）" +
+        '<button class="linkbtn" id="clearFilter">解除</button>';
+    } else note.classList.add("hidden");
+
+    var col = $("listCol");
+    if (!list.length) {
+      col.innerHTML = '<div class="card empty"><div class="big">' + (S.data.tasks.length ? "🔍" : "🎉") + "</div>" +
+        (S.data.tasks.length ? "該当するタスクはありません" : "タスクはありません。右下の ＋ から追加できます") + "</div>";
+      return;
+    }
+    var groups = [
+      ["over", "期限超過", "var(--over)"], ["today", "今日", "var(--today)"],
+      ["soon", "3日以内", "var(--soon)"], ["later", "今後", "var(--later)"]
+    ];
+    var html = "";
+    groups.forEach(function (g) {
+      var items = list.filter(function (t) { return urg(t.due) === g[0]; });
+      if (!items.length) return;
+      html += '<div class="group"><div class="group-h" style="--c:' + g[2] + '"><span class="gdot"></span>' + g[1] +
+        '<span class="cnt">' + items.length + '</span></div><div class="tasks">' + items.map(taskHtml).join("") + "</div></div>";
+    });
+    col.innerHTML = html;
+  }
+
+  function renderCal() {
+    var st = new Date(S.calStart.getTime());
+    var en = new Date(st.getTime()); en.setDate(en.getDate() + 27);
+    var stS = fmt(st), enS = fmt(en), td = today();
+    $("calRange").textContent = st.getFullYear() + "/" + (st.getMonth() + 1) + "/" + st.getDate() + " – " + (en.getMonth() + 1) + "/" + en.getDate();
+
+    var ev = {};
+    var push = function (k, o) { (ev[k] = ev[k] || []).push(o); };
+    S.data.tasks.forEach(function (t) {
+      if (!passBaseFilter(t)) return;
+      var u = urg(t.due);
+      if (t.start_date && t.start_date < t.due) {
+        var from = t.start_date < stS ? stS : t.start_date;
+        var to = t.due > enS ? enS : t.due;
+        for (var k = from; k <= to; k = addDays(k, 1)) {
+          push(k, { id: t.id, u: k === t.due ? u : (u === "today" ? "soon" : u), range: k !== t.due, label: (k === t.due ? "" : "▶") + t.task, pj: t.project });
+        }
+      } else if (t.due >= stS && t.due <= enS) {
+        push(t.due, { id: t.id, u: u, range: false, label: t.task, pj: t.project });
+      }
+    });
+
+    var max = window.innerWidth < 520 ? 3 : 4;
+    var html = WD.map(function (w, i) { return '<div class="wd' + (i === 0 ? " sun" : i === 6 ? " sat" : "") + '">' + w + "</div>"; }).join("");
+    var baseM = new Date().getMonth();
+    for (var i = 0; i < 28; i++) {
+      var d = new Date(st.getTime()); d.setDate(st.getDate() + i);
+      var ds = fmt(d), dow = d.getDay();
+      var cls = "cell" + (ds === td ? " today" : "") + (ds === S.f.date ? " sel" : "") + (ds < td ? " past" : "") +
+        ((d.getMonth() % 2) !== (baseM % 2) ? " alt" : "");
+      var lab = (i === 0 || d.getDate() === 1) ? (d.getMonth() + 1) + "/" + d.getDate() : d.getDate();
+      var list = (ev[ds] || []).sort(function (a, b) { return (a.range ? 1 : 0) - (b.range ? 1 : 0); });
+      html += '<div class="' + cls + '" data-date="' + ds + '"><div class="dn' + (dow === 0 ? " sun" : dow === 6 ? " sat" : "") + '"><span>' + lab + "</span></div>" +
+        list.slice(0, max).map(function (e) {
+          return '<div class="ev u-' + e.u + (e.range ? " range" : "") + '" data-id="' + esc(e.id) + '" title="[' + esc(e.pj) + "] " + esc(e.label) + '">' + esc(e.label) + "</div>";
+        }).join("") +
+        (list.length > max ? '<div class="more">+' + (list.length - max) + "件</div>" : "") + "</div>";
+    }
+    $("cal").innerHTML = html;
+  }
+
+  function renderDone() {
+    var q = ($("dq").value || "").trim().toLowerCase();
+    var list = S.data.completed.filter(function (c) {
+      return !q || (c.task + " " + c.project + " " + c.memo).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!list.length) {
+      $("doneList").innerHTML = '<div class="card empty"><div class="big">📭</div>完了済みのタスクはありません</div>';
+      return;
+    }
+    var html = "", last = "";
+    list.forEach(function (c) {
+      var day = (c.completed_at || "").slice(0, 10);
+      if (day !== last) {
+        last = day;
+        html += '<div class="done-day">' + (day ? md(day) + (day === today() ? " ・ 今日" : "") : "日付なし") + "</div>";
+      }
+      html += '<div class="done-row" data-cid="' + esc(c.id) + '"><div class="done-ic"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></div>' +
+        '<div style="flex:1;min-width:0"><div class="ttl">' + esc(c.task) + '</div><div class="tmeta"><span class="pj" style="--h:' + hue(c.project) + '">' + esc(c.project) +
+        "</span><span>" + esc((c.completed_at || "").slice(11)) + " 完了</span>" + (c.due ? "<span>元期限 " + md(c.due) + "</span>" : "") + "</div></div>" +
+        '<button class="sbtn" data-act="restore">↩ 戻す</button><button class="sbtn danger" data-act="delc">削除</button></div>';
+    });
+    $("doneList").innerHTML = html;
+  }
+
+  function refreshProjectSelects() {
+    var opts = S.data.projects.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + "</option>"; }).join("");
+    $("fProject").innerHTML = '<option value="">業務：すべて</option>' + opts;
+    $("fProject").value = S.data.projects.indexOf(S.f.project) >= 0 ? S.f.project : "";
+    if (!$("fProject").value) S.f.project = "";
+  }
+
+  function renderSettingsStatic() {
+    var s = S.data.settings || {};
+    if (document.activeElement !== $("sCalName")) $("sCalName").value = s.calendarName || "MyTasks3";
+    $("sAutoCal").checked = s.autoCalSync !== false;
+    $("sLastCal").textContent = S.lastCalSync || "未実行";
+    $("sCounts").textContent = "タスク " + S.data.tasks.length + "件 ・ 完了済 " + S.data.completed.length + "件 ・ 業務名 " + S.data.projects.length + "件";
+    $("pjList").innerHTML = S.data.projects.map(function (p, i) {
+      var used = S.data.tasks.filter(function (t) { return t.project === p; }).length;
+      return '<div class="pj-row" data-i="' + i + '"><span class="pj" style="--h:' + hue(p) + '">●</span><span class="name">' + esc(p) +
+        '</span><span class="kv">' + used + '件</span><button class="mini" data-pj="up">↑</button><button class="mini" data-pj="down">↓</button><button class="mini del" data-pj="del">✕</button></div>';
+    }).join("");
+  }
+
+  function renderAdmin() {
+    var a = S.admin;
+    if (!a) return;
+    $("sHookState").textContent = a.webhookSet ? a.webhookMasked : "未設定";
+    $("sTokenState").textContent = a.apiTokenSet ? "発行済み" : "未発行";
+    $("sDeskTokenState").textContent = a.desktopTokenSet ? "発行済み" : "未発行";
+    $("sMobTokenState").textContent = a.mobileTokenSet ? "発行済み" : "未発行";
+    $("sFolder").href = a.folderUrl;
+    if (a.lastCalSync) { S.lastCalSync = a.lastCalSync; $("sLastCal").textContent = a.lastCalSync; }
+    var tr = a.triggers;
+    $("sTrigState").textContent = "現在：" +
+      (tr.daily ? "毎日 " + tr.dailyHour + "時台" : "日次なし") + " ／ " +
+      (tr.hourly ? "1時間ごと同期あり" : "1時間ごと同期なし") + " ／ " +
+      (tr.notify ? "通知 " + tr.notifyHour + "時台" : "通知なし");
+    if (tr.dailyHour !== "") $("sDailyHour").value = tr.dailyHour;
+    $("sNotifyHour").value = tr.notify ? tr.notifyHour : "";
+    $("sHourly").checked = tr.hourly || !tr.daily;
+  }
+
+  function loadAdmin() {
+    google.script.run.withSuccessHandler(function (a) { S.admin = a; renderAdmin(); })
+      .withFailureHandler(function (e) { toast("管理情報の取得に失敗：" + e.message, false, true); })
+      .getAdminInfo();
+  }
+
+  // ------------------------------------------------------------------
+  // 編集シート
+  // ------------------------------------------------------------------
+  function openSheet(id, presetDate) {
+    S.editId = id || null;
+    var t = id ? findTask(id) : null;
+    $("sheetTitle").textContent = t ? "タスクを編集" : "新しいタスク";
+    $("eProject").innerHTML = S.data.projects.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + "</option>"; }).join("");
+    if (t && S.data.projects.indexOf(t.project) < 0) {
+      $("eProject").insertAdjacentHTML("afterbegin", '<option value="' + esc(t.project) + '">' + esc(t.project) + "</option>");
+    }
+    $("eTask").value = t ? t.task : "";
+    $("eProject").value = t ? t.project : (S.f.project || S.prefs.lastProject || S.data.projects[0]);
+    if (!$("eProject").value) $("eProject").selectedIndex = 0;
+    $("eDue").value = t ? t.due : (presetDate || today());
+    $("eStart").value = t ? (t.start_date || "") : "";
+    $("eRepeat").value = t ? (t.repeat || "なし") : "なし";
+    $("eRepeatDay").value = t && t.repeat_day ? t.repeat_day : String(parse($("eDue").value).getDate());
+    $("eMemo").value = t ? (t.memo || "") : "";
+    $("eDelete").classList.toggle("hidden", !t);
+    $("eComplete").classList.toggle("hidden", !t);
+    onRepeatChange();
+    $("sheetBg").classList.add("open");
+    autoGrowMemo();
+    if (!t) setTimeout(function () { $("eTask").focus(); }, 60);
+  }
+  function closeSheet() { $("sheetBg").classList.remove("open"); S.editId = null; }
+  // メモ欄：行数に合わせて高さを自動調整（画面の6割まで。それ以上はスクロール）
+  function autoGrowMemo() {
+    var el = $("eMemo");
+    var max = Math.round(window.innerHeight * 0.6);
+    el.style.height = "auto";
+    var h = el.scrollHeight + 2;
+    el.style.height = Math.min(h, max) + "px";
+    el.style.overflowY = h > max ? "auto" : "hidden";
+  }
+  function onRepeatChange() { $("eRepeatDayWrap").classList.toggle("hidden", $("eRepeat").value !== "毎月○日"); }
+
+  function saveSheet() {
+    var name = $("eTask").value.trim(), due = $("eDue").value, start = $("eStart").value;
+    if (!name) { toast("タスク内容を入力してください", false, true); $("eTask").focus(); return; }
+    if (!due) { toast("期限を指定してください", false, true); return; }
+    if (start && start > due) { toast("着手日は期限以前にしてください", false, true); return; }
+    var rep = $("eRepeat").value;
+    var rd = Math.max(1, Math.min(31, Number($("eRepeatDay").value) || 1));
+    var old = S.editId ? findTask(S.editId) : null;
+    var t = {
+      id: old ? old.id : newId("t_"),
+      due: due, start_date: start, project: $("eProject").value || "一般業務", task: name,
+      repeat: rep, repeat_day: rep === "毎月○日" ? String(rd) : "", memo: $("eMemo").value.replace(/\s+$/, ""),
+      updated_at: old ? old.updated_at : ""
+    };
+    S.prefs.lastProject = t.project; lsSet(LS_PREFS, S.prefs);
+    closeSheet();
+    if (old) commit([{ type: "upsertTask", task: t }], "✏️ 更新しました", [{ type: "upsertTask", task: clone(old) }]);
+    else commit([{ type: "upsertTask", task: t }], "＋ 追加しました「" + name + "」", [{ type: "deleteTask", id: t.id }]);
+  }
+
+  function quickDue(q) {
+    var td = today(), v;
+    if (q === "fri") { var d = parse(td); var add = (5 - d.getDay() + 7) % 7; v = addDays(td, add); }
+    else if (q === "eom") { var e = parse(td); v = fmt(new Date(e.getFullYear(), e.getMonth() + 1, 0)); }
+    else v = addDays(td, Number(q));
+    $("eDue").value = v;
+    if ($("eStart").value && $("eStart").value > v) $("eStart").value = "";
+  }
+
+  // ------------------------------------------------------------------
+  // タブ・表示
+  // ------------------------------------------------------------------
+  function switchTab(tab) {
+    S.tab = tab;
+    $("pageTasks").classList.toggle("active", tab === "tasks");
+    $("pageDone").classList.toggle("active", tab === "done");
+    $("pageSettings").classList.toggle("active", tab === "settings");
+    document.querySelectorAll(".nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === tab); });
+    $("fab").classList.toggle("hidden", tab === "settings");
+    if (tab === "settings") {
+      loadAdmin();
+      if (IS_PAGES) { var c = MT_PAGES_API.conn(); $("pUrl").textContent = c ? c.url.slice(0, 40) + "…" + c.url.slice(-8) : "-"; }
+      if (IS_DESKTOP) run("desk_getInfo", [], function (i) {
+        $("dAutostart").checked = !!i.autostart; $("dNotify").checked = i.notify !== false;
+        $("dUrl").textContent = i.urlMasked || "-"; $("dHkShow").textContent = i.hotkeyShow; $("dHkAdd").textContent = i.hotkeyAdd;
+      });
+    }
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function setView(v) {
+    S.prefs.view = v; lsSet(LS_PREFS, S.prefs);
+    document.querySelectorAll("#viewSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
+    $("listCol").classList.toggle("hidden", v === "cal");
+    $("calCol").classList.toggle("hidden", v === "list");
+    $("split").className = "split v-" + v;
+  }
+
+  function applyTheme() {
+    var th = S.prefs.theme || "auto";
+    var dark = th === "dark" || (th === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.body.classList.toggle("dark", dark);
+    $("themeIcon").setAttribute("href", dark ? "#i-sun" : "#i-moon");
+    document.querySelectorAll('#themeRadio input').forEach(function (r) { r.checked = r.value === th; });
+  }
+
+  // ------------------------------------------------------------------
+  // 管理画面の操作
+  // ------------------------------------------------------------------
+  function run(fnName, args, onOk, busyBtn) {
+    if (busyBtn) busyBtn.disabled = true;
+    var r = google.script.run
+      .withSuccessHandler(function (res) { if (busyBtn) busyBtn.disabled = false; onOk && onOk(res); })
+      .withFailureHandler(function (e) { if (busyBtn) busyBtn.disabled = false; toast("エラー：" + (e && e.message || e), false, true); });
+    r[fnName].apply(r, args || []);
+  }
+
+  function waitSaved(cb) {
+    if (!S.inflight && !S.pending.length) { cb(); return; }
+    flush();
+    var iv = setInterval(function () {
+      if (!S.inflight && !S.pending.length) { clearInterval(iv); cb(); }
+    }, 300);
+  }
+
+  function setProjects(list, msg) {
+    var old = S.data.projects.slice();
+    commit([{ type: "setProjects", projects: list }], msg, [{ type: "setProjects", projects: old }]);
+  }
+
+  // ------------------------------------------------------------------
+  // イベント登録
+  // ------------------------------------------------------------------
+  function bind() {
+    $("btnCal").onclick = function () { requestCalSync({}); };
+    $("btnReload").onclick = function () { pull(); };
+    $("btnTheme").onclick = function () {
+      var dark = document.body.classList.contains("dark");
+      S.prefs.theme = dark ? "light" : "dark"; lsSet(LS_PREFS, S.prefs); applyTheme();
+    };
+    $("btnUndo").onclick = doUndo;
+    $("toastAct").onclick = doUndo;
+    $("fab").onclick = function () { openSheet(null, S.f.date && S.f.date >= today() ? S.f.date : null); };
+
+    document.querySelectorAll(".nav button").forEach(function (b) { b.onclick = function () { switchTab(b.dataset.tab); }; });
+    document.querySelectorAll("#viewSeg button").forEach(function (b) { b.onclick = function () { setView(b.dataset.v); }; });
+
+    $("stats").onclick = function (e) {
+      var b = e.target.closest(".stat"); if (!b) return;
+      var u = b.dataset.urg;
+      S.f.urg = (u && S.f.urg !== u) ? u : "";
+      if (!u) { S.f.date = null; }
+      renderAll();
+    };
+    var qT;
+    $("fq").oninput = function () { clearTimeout(qT); qT = setTimeout(function () { S.f.q = $("fq").value.trim(); renderList(); renderCal(); }, 150); };
+    $("fProject").onchange = function () { S.f.project = this.value; renderList(); renderCal(); };
+    $("fActionable").onclick = function () { S.f.actionable = !S.f.actionable; this.classList.toggle("on", S.f.actionable); renderList(); renderCal(); };
+    $("filterNote").onclick = function (e) {
+      if (e.target.id !== "clearFilter") return;
+      S.f = { q: "", project: "", actionable: false, urg: "", date: null };
+      $("fq").value = ""; $("fProject").value = ""; $("fActionable").classList.remove("on");
+      renderAll();
+    };
+
+    $("listCol").onclick = function (e) {
+      var row = e.target.closest(".task"); if (!row) return;
+      var act = e.target.closest("[data-act]");
+      if (!act) return;
+      if (act.dataset.act === "done") animateComplete(row.dataset.id, act);
+      else openSheet(row.dataset.id);
+    };
+
+    $("calCol").onclick = function (e) {
+      var nav = e.target.closest("[data-cal]");
+      if (nav) {
+        var n = Number(nav.dataset.cal);
+        if (n === 0) { S.calStart = defaultCalStart(); S.f.date = null; renderList(); }
+        else S.calStart.setDate(S.calStart.getDate() + n * 7);
+        renderCal(); return;
+      }
+      var evEl = e.target.closest(".ev");
+      if (evEl) { openSheet(evEl.dataset.id); return; }
+      var cell = e.target.closest(".cell");
+      if (cell) {
+        S.f.date = S.f.date === cell.dataset.date ? null : cell.dataset.date;
+        renderList(); renderCal();
+        if (S.f.date && S.prefs.view === "cal") toast(md(S.f.date) + " を選択（＋で この日のタスクを追加）");
+      }
+    };
+
+    // 完了済
+    $("dq").oninput = renderDone;
+    $("btnClearDone").onclick = function () {
+      if (!S.data.completed.length) return;
+      if (!confirm("完了済みの履歴をすべて削除しますか？")) return;
+      var old = clone(S.data.completed);
+      commit([{ type: "clearCompleted" }], "🗑 履歴を削除しました",
+        old.slice().reverse().map(function (c) { return { type: "addCompleted", rec: c }; }));
+    };
+    $("doneList").onclick = function (e) {
+      var b = e.target.closest("[data-act]"); if (!b) return;
+      var cid = b.closest(".done-row").dataset.cid;
+      var c = S.data.completed.find(function (x) { return x.id === cid; });
+      if (!c) return;
+      if (b.dataset.act === "restore") {
+        var existing = c.task_id && findTask(c.task_id);
+        if (existing && existing.repeat !== "なし") {
+          if (!confirm("繰り返しタスク「" + c.task + "」は次回分が残っています。\n期限を " + c.due + " に戻しますか？")) return;
+          var back = clone(existing); back.due = c.due; back.start_date = c.start_date || "";
+          commit([{ type: "deleteCompleted", id: c.id }, { type: "upsertTask", task: back }], "↩ 戻しました「" + c.task + "」",
+            [{ type: "addCompleted", rec: clone(c) }, { type: "upsertTask", task: clone(existing) }]);
+        } else {
+          var t = { id: (c.task_id && !existing) ? c.task_id : newId("t_"), due: c.due || today(), start_date: c.start_date || "", project: c.project,
+            task: c.task, repeat: c.repeat || "なし", repeat_day: c.repeat_day || "", memo: c.memo || "", updated_at: "" };
+          commit([{ type: "deleteCompleted", id: c.id }, { type: "upsertTask", task: t }], "↩ 戻しました「" + c.task + "」",
+            [{ type: "addCompleted", rec: clone(c) }, { type: "deleteTask", id: t.id }]);
+        }
+      } else {
+        commit([{ type: "deleteCompleted", id: c.id }], "削除しました", [{ type: "addCompleted", rec: clone(c) }]);
+      }
+    };
+
+    // シート
+    $("eRepeat").onchange = onRepeatChange;
+    $("eMemo").addEventListener("input", function () {
+      // 入力中の行が隠れないよう、シートのスクロール位置を保ったまま伸ばす
+      var sheet = this.closest(".sheet"), st = sheet.scrollTop;
+      autoGrowMemo();
+      sheet.scrollTop = st;
+      if (this.selectionStart === this.value.length) this.scrollTop = this.scrollHeight;
+    });
+    window.addEventListener("resize", function () { if ($("sheetBg").classList.contains("open")) autoGrowMemo(); });
+    $("eSave").onclick = saveSheet;
+    $("eCancel").onclick = closeSheet;
+    $("sheetBg").onclick = function (e) { if (e.target === this) closeSheet(); };
+    $("quickDue").onclick = function (e) { var b = e.target.closest("[data-q]"); if (b) quickDue(b.dataset.q); };
+    $("eTask").onkeydown = function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); saveSheet(); } };
+    $("eDelete").onclick = function () {
+      var t = findTask(S.editId); if (!t) return;
+      if (!confirm("「" + t.task + "」を削除しますか？（完了扱いにはなりません）")) return;
+      closeSheet();
+      commit([{ type: "deleteTask", id: t.id }], "🗑 削除しました「" + t.task + "」", [{ type: "upsertTask", task: clone(t) }]);
+    };
+    $("eComplete").onclick = function () { var id = S.editId; closeSheet(); completeTask(id); };
+
+    document.addEventListener("keydown", function (e) {
+      var inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "");
+      if (e.key === "Escape" && $("sheetBg").classList.contains("open")) closeSheet();
+      else if (e.key === "Escape" && IS_DESKTOP && !inField) google.script.run.desk_hide();
+      else if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && $("sheetBg").classList.contains("open")) saveSheet();
+      else if (!inField && (e.key === "n" || e.key === "N") && !$("sheetBg").classList.contains("open") && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault(); openSheet(null);
+      } else if (!inField && (e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); doUndo(); }
+    });
+
+    // 管理：カレンダー
+    $("sCalNameSave").onclick = function () {
+      var v = $("sCalName").value.trim(); if (!v) return;
+      if (v === (S.data.settings.calendarName || "")) { toast("変更はありません"); return; }
+      if (!confirm("同期先を「" + v + "」に変更します。\n新しいカレンダーへ全タスクを作成し直します（旧カレンダーのイベントは残ります）。")) return;
+      commit([{ type: "setSettings", settings: { calendarName: v } }], "カレンダー名を保存しました", null);
+      requestCalSync({});
+    };
+    $("sAutoCal").onchange = function () {
+      commit([{ type: "setSettings", settings: { autoCalSync: this.checked } }], this.checked ? "自動同期をONにしました" : "自動同期をOFFにしました", null);
+    };
+    $("sCalSync").onclick = function () { requestCalSync({}); };
+    $("sCalForce").onclick = function () { requestCalSync({ force: true }); };
+    $("sV2Clean").onclick = function () {
+      var name = $("sV2Cal").value.trim() || "MyTasksDB";
+      if (!confirm("カレンダー「" + name + "」から Ver2 形式のイベントを削除します。よろしいですか？")) return;
+      var btn = this;
+      run("cleanupV2CalendarEvents", [name], function (r) {
+        toast("🗑 旧イベント " + r.deleted + "件を削除しました" + (r.remain ? "（残り" + r.remain + "件はもう一度実行）" : ""));
+      }, btn);
+    };
+
+    // 管理：インポート
+    var mode = function () { return document.querySelector('input[name="impMode"]:checked').value; };
+    var afterImport = function (res) {
+      setServerData(res, true);
+      var r = res.importResult;
+      toast("📥 取り込み完了（" + r.mode + "）：タスク" + r.tasks + "件・完了済" + r.completed + "件");
+      S.calDirty = true; scheduleAutoCal(); updateSyncPill();
+    };
+    var confirmReplace = function () {
+      return mode() !== "replace" || confirm("現在のデータを取り込むデータで置き換えます（直前に自動バックアップします）。よろしいですか？");
+    };
+    $("sV2Import").onclick = function () {
+      var url = $("sV2Url").value.trim();
+      if (!url) { toast("スプレッドシートの URL を入力してください", false, true); return; }
+      if (!confirmReplace()) return;
+      var btn = this;
+      waitSaved(function () { run("importFromV2Sheet", [url, mode()], afterImport, btn); });
+    };
+    $("sJsonImport").onclick = function () {
+      var f = $("sJsonFile").files[0];
+      if (!f) { toast("JSON ファイルを選んでください", false, true); return; }
+      if (f.size > 5 * 1024 * 1024) { toast("ファイルが大きすぎます（5MBまで）", false, true); return; }
+      if (!confirmReplace()) return;
+      var btn = this;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var obj;
+        try { obj = JSON.parse(rd.result); } catch (e) { toast("JSON の形式が正しくありません", false, true); return; }
+        waitSaved(function () { run("importJson", [obj, mode()], afterImport, btn); });
+      };
+      rd.readAsText(f, "utf-8");
+    };
+
+    // 管理：業務名
+    $("sAddPj").onclick = function () {
+      var v = $("sNewPj").value.trim(); if (!v) return;
+      if (S.data.projects.indexOf(v) >= 0) { toast("同じ業務名があります", false, true); return; }
+      $("sNewPj").value = "";
+      setProjects(S.data.projects.concat([v]), "業務名「" + v + "」を追加しました");
+    };
+    $("sNewPj").onkeydown = function (e) { if (e.key === "Enter" && !e.isComposing) $("sAddPj").onclick(); };
+    $("pjList").onclick = function (e) {
+      var b = e.target.closest("[data-pj]"); if (!b) return;
+      var i = Number(b.closest(".pj-row").dataset.i), list = S.data.projects.slice();
+      if (b.dataset.pj === "del") {
+        if (list.length <= 1) { toast("業務名は最低1つ必要です", false, true); return; }
+        var used = S.data.tasks.filter(function (t) { return t.project === list[i]; }).length;
+        if (!confirm("業務名「" + list[i] + "」を一覧から削除しますか？" + (used ? "\n（使用中のタスク " + used + "件はそのまま残ります）" : ""))) return;
+        var name = list.splice(i, 1)[0];
+        setProjects(list, "業務名「" + name + "」を削除しました");
+      } else {
+        var j = b.dataset.pj === "up" ? i - 1 : i + 1;
+        if (j < 0 || j >= list.length) return;
+        var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+        setProjects(list, null);
+      }
+    };
+
+    // 管理：バックアップ・通知・トリガー
+    $("sBackup").onclick = function () {
+      var btn = this;
+      waitSaved(function () { run("createBackup", [], function (r) { toast("💾 バックアップしました：" + r.name); }, btn); });
+    };
+    $("sHookSave").onclick = function () {
+      var v = $("sHook").value.trim(); if (!v) { toast("URL を入力してください", false, true); return; }
+      run("setWebhookUrl", [v], function (a) { S.admin = a; $("sHook").value = ""; renderAdmin(); toast("Webhook URL を保存しました"); }, this);
+    };
+    $("sHookDel").onclick = function () {
+      if (!confirm("Webhook URL を削除しますか？")) return;
+      run("setWebhookUrl", [""], function (a) { S.admin = a; renderAdmin(); toast("削除しました"); }, this);
+    };
+    $("sHookTest").onclick = function () {
+      run("testWebhook", [], function (r) { toast((r.ok ? "📨 送信しました " : "送信失敗 ") + r.message, false, !r.ok); }, this);
+    };
+    $("sTokenNew").onclick = function () {
+      if (S.admin && S.admin.apiTokenSet && !confirm("トークンを作り直します。古いトークンは使えなくなります。よろしいですか？")) return;
+      run("regenerateApiToken", [], function (r) {
+        $("sTokenBox").classList.remove("hidden");
+        $("sTokenBox").textContent = "（API用デプロイのURL）?api=1&token=" + r.token;
+        toast("トークンを発行しました。この画面を閉じると再表示できません");
+        loadAdmin();
+      }, this);
+    };
+    $("sTokenDel").onclick = function () {
+      if (!confirm("API トークンを無効化しますか？")) return;
+      run("revokeApiToken", [], function (a) { S.admin = a; $("sTokenBox").classList.add("hidden"); renderAdmin(); toast("無効化しました"); }, this);
+    };
+    $("sTrig").onclick = function () {
+      var nh = $("sNotifyHour").value;
+      if (nh !== "" && S.admin && !S.admin.webhookSet) { toast("先に Webhook URL を保存してください", false, true); return; }
+      run("setupTriggers", [$("sDailyHour").value, nh, $("sHourly").checked], function (a) { S.admin = a; renderAdmin(); toast("⏰ トリガーを設定しました"); }, this);
+    };
+    document.querySelectorAll('#themeRadio input').forEach(function (r) {
+      r.onchange = function () { S.prefs.theme = r.value; lsSet(LS_PREFS, S.prefs); applyTheme(); };
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) mq.addEventListener("change", applyTheme);
+    }
+
+    // PC常駐アプリ連携トークン（ブラウザ版）
+    $("sDeskTokenNew").onclick = function () {
+      if (S.admin && S.admin.desktopTokenSet && !confirm("トークンを作り直します。今のPCアプリは接続設定のやり直しが必要です。よろしいですか？")) return;
+      run("regenerateDesktopToken", [], function (r) {
+        $("sDeskTokenBox").classList.remove("hidden");
+        $("sDeskTokenBox").textContent = r.token;
+        toast("トークンを発行しました。PCアプリの接続設定に貼り付けてください");
+        loadAdmin();
+      }, this);
+    };
+    $("sDeskTokenDel").onclick = function () {
+      if (!confirm("PCアプリ用トークンを無効化しますか？（PCアプリは接続できなくなります）")) return;
+      run("revokeDesktopToken", [], function (a) { S.admin = a; $("sDeskTokenBox").classList.add("hidden"); renderAdmin(); toast("無効化しました"); }, this);
+    };
+
+    // スマホ版連携トークン（ブラウザ版）
+    $("sMobTokenNew").onclick = function () {
+      if (S.admin && S.admin.mobileTokenSet && !confirm("トークンを作り直します。今のスマホ版は接続設定のやり直しが必要です。よろしいですか？")) return;
+      run("regenerateMobileToken", [], function (r) {
+        $("sMobTokenBox").classList.remove("hidden");
+        $("sMobTokenBox").textContent = r.token;
+        toast("トークンを発行しました。スマホ版の接続設定に貼り付けてください");
+        loadAdmin();
+      }, this);
+    };
+    $("sMobTokenDel").onclick = function () {
+      if (!confirm("スマホ版用トークンを無効化しますか？（スマホ版は接続できなくなります）")) return;
+      run("revokeMobileToken", [], function (a) { S.admin = a; $("sMobTokenBox").classList.add("hidden"); renderAdmin(); toast("無効化しました"); }, this);
+    };
+
+    // スマホ版（GitHub Pages）専用
+    if (IS_PAGES) {
+      document.body.classList.add("pages");
+      $("pSetup").onclick = $("bootSetup").onclick = function () { openPagesSetup(true); };
+      $("pForget").onclick = function () {
+        if (!confirm("この端末から接続情報（URL・トークン）を削除しますか？")) return;
+        MT_PAGES_API.clear();
+        location.reload();
+      };
+      var psMsg = function (t, ok) { $("psMsg").textContent = t; $("psMsg").className = "setup-msg " + (ok ? "ok" : "ng"); };
+      var psBusy = function (b) { $("psTest").disabled = $("psSave").disabled = b; if (b) psMsg("接続中…", true); };
+      var psCheck = function (cb) {
+        var url = $("psUrl").value.trim(), tok = $("psTok").value.trim();
+        if (!/^https:\/\/script\.google\.com\/(macros\/s|a\/)[^?#]*\/exec$/.test(url)) { psMsg("URL は https://script.google.com/macros/s/…/exec の形式で入力してください", false); return; }
+        if (!/^mt[md]_[0-9a-f]{40,}$/.test(tok)) { psMsg("トークンは mtm_ で始まる文字列です（ブラウザ版の管理タブで発行）", false); return; }
+        psBusy(true);
+        MT_PAGES_API.test(url, tok).then(function (o) {
+          psBusy(false);
+          if (o.ok) cb(url, tok, o.result); else psMsg(o.error || "接続できませんでした", false);
+        }).catch(function (e) { psBusy(false); psMsg(e.message, false); });
+      };
+      $("psTest").onclick = function () {
+        psCheck(function (u, t, r) { psMsg("✓ 接続できました（タスク " + r.data.tasks.length + "件）", true); });
+      };
+      $("psSave").onclick = function () {
+        psCheck(function (u, t) { MT_PAGES_API.save(u, t); location.reload(); });
+      };
+      $("psCancel").onclick = function () { $("pagesSetup").classList.add("hidden"); };
+    }
+
+    // PCアプリ専用
+    if (IS_DESKTOP) {
+      document.body.classList.add("desktop");
+      $("dAutostart").onchange = function () {
+        var on = this.checked;
+        run("desk_setAutostart", [on], function (r) { $("dAutostart").checked = !!r; toast(r ? "スタートアップに登録しました" : "スタートアップから外しました"); });
+      };
+      $("dNotify").onchange = function () { run("desk_setConfig", [{ notify: this.checked }], function () {}); };
+      $("dSetup").onclick = $("bootSetup").onclick = function () { google.script.run.desk_openSetup(); };
+      $("dQuit").onclick = function () {
+        waitSaved(function () { google.script.run.desk_quit(); });
+      };
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest("a[href]");
+        if (!a || a.getAttribute("href") === "#") return;
+        e.preventDefault();
+        google.script.run.desk_openUrl(a.href);
+      });
+    }
+    $("bootRetry").onclick = function () { $("bootBtns").classList.add("hidden"); $("bootMsg").textContent = "接続中…"; firstLoad(); };
+
+    // 画面に戻ってきたら最新を取得
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && Date.now() - S.lastPull > 30000) pull();
+    });
+    window.addEventListener("online", flush);
+    window.addEventListener("resize", function () { if (S.tab === "tasks") renderCal(); });
+  }
+
+  // ------------------------------------------------------------------
+  // 起動
+  // ------------------------------------------------------------------
+  function init() {
+    S.prefs = Object.assign(S.prefs, lsGet(LS_PREFS, {}));
+    S.calStart = defaultCalStart();
+    applyTheme();
+
+    var hours = "";
+    for (var h = 0; h < 24; h++) hours += '<option value="' + h + '">' + h + "時台</option>";
+    $("sDailyHour").innerHTML = hours;
+    $("sNotifyHour").innerHTML = '<option value="">通知しない</option>' + hours;
+    $("sDailyHour").value = "0";
+    $("sNotifyHour").value = "7";
+
+    S.pending = lsGet(LS_PENDING, []) || [];
+    if (BOOT && BOOT.data) {
+      $("verChip").textContent = BOOT.version.split(".").slice(0, 2).join(".");
+      $("sVer").textContent = BOOT.version;
+      setServerData(BOOT, true);
+    }
+    refreshProjectSelects();
+    bind();
+    setView(S.prefs.view || "both");
+    renderAll();
+    if (BOOT && BOOT.data) {
+      hideBoot();
+    } else if (IS_PAGES && !MT_PAGES_API.conn()) {
+      hideBoot();
+      openPagesSetup(false);
+    } else {
+      $("bootMsg").textContent = "サーバーに接続中…";
+      firstLoad();
+    }
+    window.MT = {
+      quickAdd: function () { if (!$("sheetBg").classList.contains("open")) { switchTab("tasks"); openSheet(null); } },
+      pull: function () { if (!$("sheetBg").classList.contains("open")) pull(); },
+      calSync: function () { requestCalSync({}); },
+      hasPending: function () { return !!(S.inflight || S.pending.length); }
+    };
+  }
+
+  function openPagesSetup(canCancel) {
+    var c = MT_PAGES_API.conn();
+    $("psUrl").value = c ? c.url : "";
+    $("psTok").value = "";
+    $("psMsg").textContent = "";
+    $("psCancel").classList.toggle("hidden", !canCancel);
+    $("pagesSetup").classList.remove("hidden");
+  }
+
+  function hideBoot() {
+    $("boot").classList.add("hidden");
+    if (S.pending.length && !S.bootNotified) {
+      S.bootNotified = true;
+      toast("前回保存できなかった変更 " + S.pending.length + "件を送信します");
+      flush();
+    }
+  }
+
+  function firstLoad() {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        if (res && res.version) { $("verChip").textContent = res.version.split(".").slice(0, 2).join("."); $("sVer").textContent = res.version; }
+        setServerData(res, true);
+        hideBoot();
+      })
+      .withFailureHandler(function (err) {
+        $("bootMsg").innerHTML = "接続できませんでした<br><span style='font-size:12px;font-weight:500'>" + esc(err && err.message || err) + "</span>";
+        $("bootBtns").classList.remove("hidden");
+      })
+      .getAppData();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
