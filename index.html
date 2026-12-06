@@ -62,17 +62,18 @@ input,select,textarea{font:inherit;color:var(--text)}
 .appbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
   border-bottom:1px solid var(--border);}
 .appbar-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px}
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .logo{width:30px;height:30px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;
   background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:900;font-size:16px;
   box-shadow:0 4px 12px rgba(91,91,246,.35)}
 .brand-name{font-family:Inter,sans-serif;font-weight:800;font-size:17px;letter-spacing:-.02em}
-.ver{font-family:Inter,sans-serif;font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+.ver{font-family:Inter,sans-serif;font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-soft);white-space:nowrap;flex-shrink:0;
   padding:2px 6px;border-radius:99px}
 .spacer{flex:1}
 .sync-pill{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);
   padding:5px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--border);max-width:44vw;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  white-space:nowrap;overflow:hidden;min-width:0;flex:0 1 auto}
+#syncText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
 .sync-pill.saving .dot{background:var(--soon);animation:pulse 1s infinite}
 .sync-pill.error .dot{background:var(--over)}
@@ -207,7 +208,13 @@ svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke
   .ibtn .lbl{display:none}
   .ibtn.calsync .lbl{display:inline}
   #btnUndo,#btnTheme{display:none!important}
-  .sync-pill{max-width:36vw;padding:5px 8px}
+  .appbar-in{gap:6px;padding:8px 10px}
+  .sync-pill{max-width:none;padding:5px 8px;font-size:11px}
+  .spacer{min-width:0}
+}
+@media (max-width:420px){
+  .brand-name{display:none}
+  .ibtn{min-width:32px;height:32px;padding:0 7px}
   .seg button{padding:0 8px}
 }
 
@@ -350,7 +357,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
     <div class="brand">
       <div class="logo">✓</div>
       <div class="brand-name">MyTasks</div>
-      <span class="ver" id="verChip">3.0</span>
+      <span class="ver" id="verChip">3.0.3</span>
     </div>
     <div class="spacer"></div>
     <div id="syncPill" class="sync-pill" title="保存状態"><span class="dot"></span><span id="syncText">準備中</span></div>
@@ -420,13 +427,30 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
     <div class="set-grid">
 
       <div class="card set">
-        <h3>📅 Googleカレンダー同期</h3>
-        <p class="desc">保存とは別に、変わったタスクだけをカレンダーへ反映します。</p>
+        <h3>📅 Google 同期（カレンダー・タスク）</h3>
+        <p class="desc">保存とは別に、変わったタスクだけを反映します。Googleタスクは双方向で、Googleタスク側で完了にすると MyTasks も完了になります。</p>
+        <label class="flbl">同期先</label>
         <div class="row">
-          <div class="grow"><label class="flbl">同期先カレンダー名（無ければ自動作成）</label>
-            <input id="sCalName" class="field" type="text" maxlength="100"></div>
+          <div class="radio" id="syncTargetRadio">
+            <label><input type="radio" name="syncTarget" value="calendar">カレンダー</label>
+            <label><input type="radio" name="syncTarget" value="tasks">タスク</label>
+            <label><input type="radio" name="syncTarget" value="both">両方</label>
+          </div>
         </div>
-        <div class="row"><button id="sCalNameSave" class="btn">カレンダー名を保存</button></div>
+        <div id="calNameBox">
+          <div class="row">
+            <div class="grow"><label class="flbl">カレンダー名（無ければ自動作成）</label>
+              <input id="sCalName" class="field" type="text" maxlength="100"></div>
+          </div>
+          <div class="row"><button id="sCalNameSave" class="btn">カレンダー名を保存</button></div>
+        </div>
+        <div id="gtNameBox">
+          <div class="row">
+            <div class="grow"><label class="flbl">Googleタスクのリスト名（無ければ自動作成）</label>
+              <input id="sGtName" class="field" type="text" maxlength="100"></div>
+          </div>
+          <div class="row"><button id="sGtNameSave" class="btn">リスト名を保存</button></div>
+        </div>
         <label class="toggle"><input id="sAutoCal" type="checkbox"><span class="sw"></span>変更後に自動で同期（数秒後・バックグラウンド）</label>
         <div class="row">
           <button id="sCalSync" class="btn primary">今すぐ同期</button>
@@ -469,7 +493,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
           <div><label class="flbl">MacroDroid 通知</label><select id="sNotifyHour" class="field"></select></div>
         </div>
         <div style="height:10px"></div>
-        <label class="toggle"><input id="sHourly" type="checkbox" checked><span class="sw"></span>1時間ごとに未同期の変更をカレンダーへ反映</label>
+        <label class="toggle"><input id="sHourly" type="checkbox" checked><span class="sw"></span>1時間ごとに同期（Googleタスクで完了した分の取り込みも）</label>
         <div class="row"><button id="sTrig" class="btn primary">トリガーを設定</button></div>
         <div class="kv" id="sTrigState">-</div>
       </div>
@@ -552,7 +576,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
             <label><input type="radio" name="theme" value="dark">ダーク</label>
           </div>
         </div>
-        <div class="kv">MyTasks <b id="sVer">3.0.1</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
+        <div class="kv">MyTasks <b id="sVer">3.0.3</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
       </div>
 
     </div>
@@ -691,7 +715,21 @@ window.MT_PAGES = true;
     clear: function () { localStorage.removeItem(KEY); localStorage.removeItem("mt3_pending"); }
   };
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+    // 新しい版の画面に入れ替わったら、自動で1回だけ読み込み直す
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        reg.update().catch(function () {});
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") reg.update().catch(function () {});
+        });
+      }).catch(function () {});
+    });
   }
 })();
 </script>
@@ -900,6 +938,10 @@ var BOOT = null;
     if (res.lastCalSync) S.lastCalSync = res.lastCalSync;
     S.lastPull = Date.now();
     S.syncedAt = res.syncedAt;
+    if (res.version) {
+      $("sVer").textContent = res.version;
+      $("verChip").textContent = res.version;
+    }
     renderAll();
     updateSyncPill();
   }
@@ -952,12 +994,17 @@ var BOOT = null;
         S.calBusy = false; S.calDirty = false;
         S.lastCalSync = st.lastCalSync || S.lastCalSync;
         $("btnCal").classList.remove("busy");
-        var ch = st.created + st.updated + st.deleted;
-        if (!o.silent) {
-          toast("📅 同期完了：追加" + st.created + "・更新" + st.updated + "・削除" + st.deleted +
-            "（" + (st.ms / 1000).toFixed(1) + "秒）" + (st.pending ? " 残り" + st.pending + "件は後で反映" : ""));
+        var c = st.cal, gt = st.gt, parts = [], ch = 0;
+        if (c) { parts.push("カレンダー 追加" + c.created + "・更新" + c.updated + "・削除" + c.deleted); ch += c.created + c.updated + c.deleted; }
+        if (gt) { parts.push("タスク 追加" + gt.created + "・更新" + gt.updated + "・削除" + (gt.deleted + gt.completed)); ch += gt.created + gt.updated + gt.deleted + gt.completed; }
+        if (st.dataChanged) {
+          toast("✓ Googleタスクで完了した " + gt.completedFromGoogle + "件を反映しました");
+          pull();
+        } else if (!o.silent) {
+          toast("📅 同期完了：" + (parts.join(" ／ ") || "変更なし") + "（" + (st.ms / 1000).toFixed(1) + "秒）" +
+            (c && c.pending ? " 残り" + c.pending + "件は後で反映" : ""));
         } else if (ch) {
-          toast("📅 カレンダーに反映しました（" + ch + "件）");
+          toast("📅 Google に反映しました（" + ch + "件）");
         }
         updateSyncPill(); renderSettingsStatic();
         trySyncCal();
@@ -965,10 +1012,11 @@ var BOOT = null;
       .withFailureHandler(function (err) {
         S.calBusy = false;
         $("btnCal").classList.remove("busy");
-        toast("カレンダー同期エラー：" + (err && err.message || err), false, true);
+        toast("同期エラー：" + (err && err.message || err), false, true);
       })
       .syncCalendarNow(o.force);
   }
+  function usesGTasks() { return S.data.settings && S.data.settings.syncTarget && S.data.settings.syncTarget !== "calendar"; }
   function scheduleAutoCal() {
     if (!S.data.settings || S.data.settings.autoCalSync === false) return;
     clearTimeout(S.autoCalT);
@@ -1222,6 +1270,11 @@ var BOOT = null;
   function renderSettingsStatic() {
     var s = S.data.settings || {};
     if (document.activeElement !== $("sCalName")) $("sCalName").value = s.calendarName || "MyTasks3";
+    if (document.activeElement !== $("sGtName")) $("sGtName").value = s.tasksListName || "MyTasks";
+    var tg = s.syncTarget || "calendar";
+    document.querySelectorAll('#syncTargetRadio input').forEach(function (r) { r.checked = r.value === tg; });
+    $("calNameBox").classList.toggle("hidden", tg === "tasks");
+    $("gtNameBox").classList.toggle("hidden", tg === "calendar");
     $("sAutoCal").checked = s.autoCalSync !== false;
     $("sLastCal").textContent = S.lastCalSync || "未実行";
     $("sCounts").textContent = "タスク " + S.data.tasks.length + "件 ・ 完了済 " + S.data.completed.length + "件 ・ 業務名 " + S.data.projects.length + "件";
@@ -1523,6 +1576,20 @@ var BOOT = null;
     $("sAutoCal").onchange = function () {
       commit([{ type: "setSettings", settings: { autoCalSync: this.checked } }], this.checked ? "自動同期をONにしました" : "自動同期をOFFにしました", null);
     };
+    document.querySelectorAll('#syncTargetRadio input').forEach(function (r) {
+      r.onchange = function () {
+        var label = { calendar: "カレンダー", tasks: "Googleタスク", both: "カレンダーとGoogleタスク" }[r.value];
+        commit([{ type: "setSettings", settings: { syncTarget: r.value } }], "同期先を「" + label + "」にしました", null);
+        requestCalSync({});
+      };
+    });
+    $("sGtNameSave").onclick = function () {
+      var v = $("sGtName").value.trim(); if (!v) return;
+      if (v === (S.data.settings.tasksListName || "")) { toast("変更はありません"); return; }
+      if (!confirm("Googleタスクのリストを「" + v + "」に変更します。\n新しいリストへ全タスクを登録し直します（前のリストのタスクは残ります）。")) return;
+      commit([{ type: "setSettings", settings: { tasksListName: v } }], "リスト名を保存しました", null);
+      requestCalSync({});
+    };
     $("sCalSync").onclick = function () { requestCalSync({}); };
     $("sCalForce").onclick = function () { requestCalSync({ force: true }); };
     // 管理：バックアップから復元
@@ -1697,7 +1764,10 @@ var BOOT = null;
 
     // 画面に戻ってきたら最新を取得
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && Date.now() - S.lastPull > 30000) pull();
+      if (document.visibilityState === "visible" && Date.now() - S.lastPull > 30000) {
+        pull();
+        if (usesGTasks()) requestCalSync({ silent: true });
+      }
     });
     window.addEventListener("online", flush);
     window.addEventListener("resize", function () { if (S.tab === "tasks") renderCal(); });
@@ -1720,7 +1790,7 @@ var BOOT = null;
 
     S.pending = lsGet(LS_PENDING, []) || [];
     if (BOOT && BOOT.data) {
-      $("verChip").textContent = BOOT.version.split(".").slice(0, 2).join(".");
+      $("verChip").textContent = BOOT.version;
       $("sVer").textContent = BOOT.version;
       setServerData(BOOT, true);
     }
@@ -1730,6 +1800,7 @@ var BOOT = null;
     renderAll();
     if (BOOT && BOOT.data) {
       hideBoot();
+      if (usesGTasks()) setTimeout(function () { requestCalSync({ silent: true }); }, 500);
     } else if (IS_PAGES && !MT_PAGES_API.conn()) {
       hideBoot();
       openPagesSetup(false);
@@ -1766,9 +1837,10 @@ var BOOT = null;
   function firstLoad() {
     google.script.run
       .withSuccessHandler(function (res) {
-        if (res && res.version) { $("verChip").textContent = res.version.split(".").slice(0, 2).join("."); $("sVer").textContent = res.version; }
+        if (res && res.version) { $("verChip").textContent = res.version; $("sVer").textContent = res.version; }
         setServerData(res, true);
         hideBoot();
+        if (usesGTasks()) requestCalSync({ silent: true }); // Googleタスク側の完了を取り込む
       })
       .withFailureHandler(function (err) {
         $("bootMsg").innerHTML = "接続できませんでした<br><span style='font-size:12px;font-weight:500'>" + esc(err && err.message || err) + "</span>";
