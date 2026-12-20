@@ -9,6 +9,20 @@
   "orientation": "portrait",
   "background_color": "#f3f4f8",
   "theme_color": "#5b5bf6",
+  "id": "./",
+  "shortcuts": [
+    {
+      "name": "今日だけ",
+      "short_name": "今日",
+      "url": "./today.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
       "src": "icon-192.png",
