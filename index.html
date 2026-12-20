@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
-<title>MyTasks</title>
+<title>TaskDeck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -304,6 +304,83 @@ a{color:var(--accent);font-weight:700}
 .sheet-foot{display:flex;gap:8px;margin-top:16px;align-items:center}
 .sheet-foot .grow{flex:1}
 
+
+/* ===== 4.0: 印（優先度・タグ・チェック進捗） ===== */
+.mk{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;white-space:nowrap;
+  background:var(--surface3);color:var(--text2)}
+.mk.p-high{background:var(--over-soft);color:var(--over-text)}
+.mk.p-mid{background:var(--today-soft);color:var(--today-text)}
+.mk.p-low{background:var(--later-soft);color:var(--later-text)}
+.mk.tg{background:color-mix(in srgb,var(--tc) 16%,transparent);color:color-mix(in srgb,var(--tc) 75%,var(--text))}
+.mk.tg::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tc)}
+.mk.more{background:transparent;color:var(--muted);padding:1px 2px}
+.mk.st-doing{background:var(--accent-soft);color:var(--accent)}
+.pbar{height:4px;border-radius:99px;background:var(--surface3);overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+
+/* ===== 4.0: カンバン ===== */
+.kb-bar{display:flex;align-items:center;gap:8px;margin:0 2px 8px;flex-wrap:wrap}
+.seg.small{height:32px}
+.seg.small button{font-size:11.5px;padding:0 9px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.kcol{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:8px;min-height:140px;transition:background .12s,border-color .12s}
+.kcol.over{border-color:var(--accent);background:var(--accent-soft)}
+.kcol-h{display:flex;align-items:center;gap:7px;padding:2px 4px 8px;font-weight:800;font-size:13px}
+.kcol-h .cnt{font-family:Inter,sans-serif;background:var(--surface3);color:var(--text2);padding:0 7px;border-radius:99px;font-size:11px}
+.kcol-h .kadd{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent);padding:3px 8px;border-radius:8px}
+.kcol-h .kadd:hover{background:var(--accent-soft)}
+.kcol-h .kdot{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.kcards{display:flex;flex-direction:column;gap:7px;min-height:60px}
+.kcard{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:9px 10px 9px 13px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y}
+.kcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.kcard.u-over{--c:var(--over)} .kcard.u-today{--c:var(--today)} .kcard.u-soon{--c:var(--soon)} .kcard.u-later{--c:var(--later)}
+.kcard .ttl{font-size:13.5px}
+.kcard .tmeta{margin-top:5px}
+.kcard.done{--c:var(--ok);opacity:.8;cursor:grab}
+.kcard.done .ttl{text-decoration:line-through;text-decoration-color:var(--muted);color:var(--text2)}
+.kcard .kundo{position:absolute;right:6px;top:6px;font-size:11px;font-weight:800;color:var(--muted);padding:2px 6px;border-radius:7px;background:var(--surface3)}
+.kcard.dragging{opacity:.35}
+.kcard.pressing{transform:scale(.98);box-shadow:0 0 0 2px var(--accent)}
+.kghost{position:fixed;z-index:500;pointer-events:none;width:var(--w);transform:rotate(2deg);box-shadow:var(--shadow-lg);opacity:.95}
+.kempty{font-size:12px;color:var(--muted);text-align:center;padding:16px 4px;border:1.5px dashed var(--border2);border-radius:10px}
+body.dragmode{cursor:grabbing;user-select:none;-webkit-user-select:none}
+@media (max-width:760px){
+  .board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;margin:0 -8px;padding-left:8px;padding-right:8px;
+    -webkit-overflow-scrolling:touch}
+  .kcol{flex:0 0 84%;scroll-snap-align:start;min-height:50vh}
+  body.dragmode .board{scroll-snap-type:none}
+}
+
+/* ===== 4.0: 編集シート（ひとこと入力・詳細） ===== */
+.qwrap{margin-bottom:12px}
+.qhits{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;min-height:4px}
+.qhits .mk{font-size:11px}
+.qhits .mk.q{background:var(--accent-soft);color:var(--accent)}
+.morebtn{display:block;width:100%;text-align:left;margin:14px 0 10px;padding:9px 12px;border-radius:10px;background:var(--surface2);
+  border:1px dashed var(--border2);font-size:12.5px;font-weight:700;color:var(--text2)}
+.seg.wide{width:100%;height:40px}
+.seg.wide button{flex:1}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px}
+.tagpick button{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:99px;border:1.5px solid var(--border);
+  font-size:12.5px;font-weight:700;color:var(--text2);background:var(--surface)}
+.tagpick button i{width:9px;height:9px;border-radius:50%;background:var(--tc)}
+.tagpick button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 15%,var(--surface));color:var(--text)}
+.tagpick .none{font-size:12px;color:var(--muted)}
+.chklist{display:flex;flex-direction:column;gap:4px}
+.chk-row{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:9px;background:var(--surface2)}
+.chk-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok);flex-shrink:0}
+.chk-row input[type=text]{flex:1;min-width:0;height:34px;border:none;background:transparent;font-size:15px;padding:0 4px}
+.chk-row.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.chk-row .mini{width:28px;height:28px;flex-shrink:0}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 10px}
+.swatches button{width:26px;height:26px;border-radius:50%;background:var(--tc);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--border2)}
+.swatches button.on{box-shadow:0 0 0 2px var(--text)}
+.tag-row{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tag-row:last-child{border-bottom:none}
+.tag-row .name{flex:1 1 120px;min-width:0;height:34px;font-size:14px;font-weight:700}
+.tag-row .dotc{width:14px;height:14px;border-radius:50%;background:var(--tc);flex-shrink:0}
+
 /* ===== Toast ===== */
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);z-index:200;opacity:0;pointer-events:none;
   background:#151a28;color:#fff;border-radius:13px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:12px;
@@ -356,8 +433,8 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
   <div class="appbar-in">
     <div class="brand">
       <div class="logo">✓</div>
-      <div class="brand-name">MyTasks</div>
-      <span class="ver" id="verChip">3.0.3</span>
+      <div class="brand-name">TaskDeck</div>
+      <span class="ver" id="verChip">4.0.0</span>
     </div>
     <div class="spacer"></div>
     <div id="syncPill" class="sync-pill" title="保存状態"><span class="dot"></span><span id="syncText">準備中</span></div>
@@ -379,14 +456,28 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
         <input id="fq" type="search" placeholder="タスク・メモを検索" autocomplete="off">
       </div>
       <select id="fProject" class="sel"></select>
+      <select id="fTag" class="sel"></select>
       <button id="fActionable" class="chip" title="着手日を過ぎたタスクだけ表示">▶ 着手可能</button>
       <div class="seg" id="viewSeg">
         <button data-v="list">一覧</button>
-        <button data-v="both">両方</button>
+        <button data-v="kanban">カンバン</button>
         <button data-v="cal">カレンダー</button>
+        <button data-v="both">両方</button>
       </div>
     </div>
     <div id="filterNote" class="filter-note hidden"></div>
+
+    <div id="kanbanWrap" class="hidden">
+      <div class="kb-bar">
+        <span class="kv">ドラッグで移動（スマホは長押ししてから）・完了列は今日の分</span>
+        <div class="spacer"></div>
+        <div class="seg small" id="kbSortSeg">
+          <button data-s="priority">優先度→期限</button>
+          <button data-s="due">期限順</button>
+        </div>
+      </div>
+      <div id="board" class="board"></div>
+    </div>
 
     <div id="split" class="split v-both">
       <div id="listCol"></div>
@@ -428,7 +519,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
 
       <div class="card set">
         <h3>📅 Google 同期（カレンダー・タスク）</h3>
-        <p class="desc">保存とは別に、変わったタスクだけを反映します。Googleタスクは双方向で、Googleタスク側で完了にすると MyTasks も完了になります。</p>
+        <p class="desc">保存とは別に、変わったタスクだけを反映します。Googleタスクは双方向で、Googleタスク側で完了にすると TaskDeck も完了になります。</p>
         <label class="flbl">同期先</label>
         <div class="row">
           <div class="radio" id="syncTargetRadio">
@@ -469,6 +560,34 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
       </div>
 
       <div class="card set">
+        <h3>🏷 タグ</h3>
+        <p class="desc">タスクに複数付けられます。ひとこと入力では「#タグ名」で指定。上部の「タグ」で絞り込み。</p>
+        <div class="row">
+          <input id="sNewTag" class="field grow" type="text" maxlength="30" placeholder="新しいタグ名（例：急ぎ）">
+          <input id="sNewTagColor" type="hidden" value="#ef4444">
+          <button id="sAddTag" class="btn primary">追加</button>
+        </div>
+        <div class="swatches" id="sNewTagSw"></div>
+        <div id="tagList"></div>
+      </div>
+
+      <div class="card set">
+        <h3>🗂 カンバン・カードの表示</h3>
+        <label class="toggle"><input id="sAutoDoing" type="checkbox"><span class="sw"></span>チェックリストにチェックが入ったら「進行中」へ自動で移す</label>
+        <label class="flbl">列の中の並び順</label>
+        <div class="row">
+          <div class="radio" id="kbSortRadio">
+            <label><input type="radio" name="kbSort" value="priority">優先度→期限</label>
+            <label><input type="radio" name="kbSort" value="due">期限順</label>
+          </div>
+        </div>
+        <label class="flbl">カードに出す印（最大4つ・多いときは「…」）</label>
+        <label class="toggle"><input id="sMarkPriority" type="checkbox"><span class="sw"></span>優先度</label>
+        <label class="toggle"><input id="sMarkTags" type="checkbox"><span class="sw"></span>タグ</label>
+        <label class="toggle"><input id="sMarkChecklist" type="checkbox"><span class="sw"></span>チェックリストの進捗（3/5）</label>
+      </div>
+
+      <div class="card set">
         <h3>💾 データ・バックアップ</h3>
         <p class="desc">データはドライブの「MyTasks3」フォルダに JSON で保存されます。毎日の定期処理で自動バックアップ（14世代）。</p>
         <div class="row">
@@ -500,7 +619,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
 
       <div class="card set web-only">
         <h3>💻 PC常駐アプリ連携</h3>
-        <p class="desc">PCアプリ（MyTasks3_Desktop）から接続するためのトークンです。API用デプロイ（アクセス：全員）の URL と組み合わせて使います。</p>
+        <p class="desc">PCアプリ（フォルダ名 MyTasks3_Desktop）から接続するためのトークンです。API用デプロイ（アクセス：全員）の URL と組み合わせて使います。</p>
         <div id="sDeskTokenBox" class="token-box hidden"></div>
         <div class="row">
           <button id="sDeskTokenNew" class="btn primary">トークン発行</button>
@@ -576,7 +695,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
             <label><input type="radio" name="theme" value="dark">ダーク</label>
           </div>
         </div>
-        <div class="kv">MyTasks <b id="sVer">3.0.3</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
+        <div class="kv">TaskDeck <b id="sVer">4.0.0</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
       </div>
 
     </div>
@@ -595,14 +714,63 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="grab"></div>
     <h2 id="sheetTitle">新しいタスク</h2>
+    <div id="qWrap" class="qwrap">
+      <label class="flbl">ひとこと入力（例：金曜まで @経理 図面チェック #急ぎ !高）</label>
+      <input id="eQuick" class="field title-in" type="text" maxlength="300" autocomplete="off" placeholder="金曜まで @業務名 内容 #タグ !高">
+      <div id="qHits" class="qhits"></div>
+    </div>
     <div class="fgrid">
       <div class="full">
         <label class="flbl">何を（タスク内容）</label>
-        <input id="eTask" class="field title-in" type="text" placeholder="例：請求書チェック・提出" maxlength="200">
+        <input id="eTask" class="field" type="text" placeholder="例：請求書チェック・提出" maxlength="200">
       </div>
       <div>
         <label class="flbl">業務名</label>
         <select id="eProject" class="field"></select>
+      </div>
+      <div>
+        <label class="flbl">いつまでに（期限）</label>
+        <input id="eDue" class="field" type="date">
+      </div>
+      <div class="full quick" id="quickDue">
+        <button data-q="0">今日</button><button data-q="1">明日</button><button data-q="fri">今週金曜</button>
+        <button data-q="7">1週間後</button><button data-q="eom">月末</button>
+      </div>
+    </div>
+
+    <button id="eMoreBtn" class="morebtn" type="button">▸ 詳細を開く（優先度・タグ・チェックリスト・メモなど）</button>
+    <div id="eMore" class="fgrid hidden">
+      <div class="full">
+        <label class="flbl">状態</label>
+        <div class="seg wide" id="eStatusSeg">
+          <button type="button" data-st="todo">未着手</button>
+          <button type="button" data-st="doing">進行中</button>
+        </div>
+      </div>
+      <div class="full">
+        <label class="flbl">優先度</label>
+        <div class="seg wide" id="ePrioSeg">
+          <button type="button" data-p="high">高</button>
+          <button type="button" data-p="mid">中</button>
+          <button type="button" data-p="low">低</button>
+          <button type="button" data-p="">なし</button>
+        </div>
+      </div>
+      <div class="full">
+        <label class="flbl">タグ（タップで付け外し。追加・色は管理タブ）</label>
+        <div id="eTags" class="tagpick"></div>
+      </div>
+      <div class="full">
+        <label class="flbl">チェックリスト <span id="eChkCount"></span></label>
+        <div id="eChk" class="chklist"></div>
+        <div class="row" style="margin:6px 0 0">
+          <input id="eChkNew" class="field grow" type="text" maxlength="200" placeholder="小項目を追加（Enter）">
+          <button id="eChkAdd" class="btn" type="button">追加</button>
+        </div>
+      </div>
+      <div>
+        <label class="flbl">着手日（任意）</label>
+        <input id="eStart" class="field" type="date">
       </div>
       <div>
         <label class="flbl">繰り返し</label>
@@ -617,18 +785,6 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
       <div class="full" id="eRepeatDayWrap">
         <label class="flbl">毎月の指定日（1〜31）</label>
         <input id="eRepeatDay" class="field" type="number" min="1" max="31" value="1">
-      </div>
-      <div>
-        <label class="flbl">いつまでに（期限）</label>
-        <input id="eDue" class="field" type="date">
-      </div>
-      <div>
-        <label class="flbl">着手日（任意）</label>
-        <input id="eStart" class="field" type="date">
-      </div>
-      <div class="full quick" id="quickDue">
-        <button data-q="0">今日</button><button data-q="1">明日</button><button data-q="fri">今週金曜</button>
-        <button data-q="7">1週間後</button><button data-q="eom">月末</button>
       </div>
       <div class="full">
         <label class="flbl">メモ（任意）</label>
@@ -648,7 +804,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
 <div id="pagesSetup" class="setup hidden">
   <div class="setup-box">
     <div class="logo" style="width:48px;height:48px;font-size:26px;border-radius:14px">✓</div>
-    <h1>MyTasks に接続</h1>
+    <h1>TaskDeck に接続</h1>
     <p class="desc" style="font-size:12.5px;color:var(--muted);margin:0 0 8px">ブラウザ版と同じデータを使います。最初に1回だけ設定してください。</p>
     <ol>
       <li>GAS の「API用デプロイ」（アクセス：全員）の URL（…/exec）</li>
@@ -751,7 +907,7 @@ var BOOT = null;
   var IS_PAGES = !!window.MT_PAGES;
 
   var S = {
-    data: { tasks: [], completed: [], projects: [], settings: {} },
+    data: { tasks: [], completed: [], projects: [], tags: [], settings: {} },
     pending: [],
     inflight: null,
     undo: [],
@@ -764,9 +920,11 @@ var BOOT = null;
     retryDelay: 3000,
     autoCalT: null,
     tab: "tasks",
-    f: { q: "", project: "", actionable: false, urg: "", date: null },
+    f: { q: "", project: "", tag: "", actionable: false, urg: "", date: null },
     calStart: null,
     editId: null,
+    edit: null,          // 編集シートの作業用 {status, priority, tags, checklist, baseDue}
+    suppressClick: 0,
     prefs: { theme: "auto", view: "both" },
     admin: null
   };
@@ -847,6 +1005,167 @@ var BOOT = null;
     return h;
   }
 
+  // ---- 4.0：状態・優先度・タグ・チェックリスト ----
+  var STATUS_LABEL = { todo: "未着手", doing: "進行中" };
+  var PRIO_LABEL = { high: "高", mid: "中", low: "低" };
+  var PRIO_RANK = { high: 0, mid: 1, low: 2 };
+  var TAG_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#3b82f6", "#8b5cf6", "#ec4899", "#64748b"];
+  var TAG_COLOR_NAMES = ["赤", "橙", "黄", "緑", "青緑", "青", "紫", "桃", "灰"];
+  function safeColor(c) { return /^#[0-9a-fA-F]{6}$/.test(c || "") ? c : "#64748b"; }
+  function tStatus(t) { return t && t.status === "doing" ? "doing" : "todo"; }
+  function prioRank(t) { var r = PRIO_RANK[t.priority]; return r === undefined ? 3 : r; }
+  function sett() { return S.data.settings || {}; }
+  function markOn(k) { var cm = sett().cardMarks; return !cm || cm[k] !== false; }
+  function tagById(id) { return (S.data.tags || []).filter(function (g) { return g.id === id; })[0] || null; }
+  function chkStat(t) {
+    var list = t.checklist || [];
+    return { done: list.filter(function (c) { return c.done; }).length, total: list.length };
+  }
+  /** タグ一覧に無いタグIDをタスク・完了記録から外す（サーバー pruneTags_ と同じ動き） */
+  function pruneTags(d) {
+    var ok = {};
+    (d.tags || []).forEach(function (g) { ok[g.id] = true; });
+    var f = function (x) { if (x.tags) x.tags = x.tags.filter(function (id) { return ok[id]; }); };
+    (d.tasks || []).forEach(f);
+    (d.completed || []).forEach(f);
+  }
+
+  // <quick-parser>
+  // ひとこと入力の解析（規則だけで解析。外部AIには送らない。読めない部分はタスク名に残す）
+  //   例：「金曜まで @経理 図面チェック #急ぎ !高」
+  //   日付：今日/明日/明後日、(今週|来週|再来週)金曜、12/25、12月25日、2027-01-10、3日後、2週間後、1か月後、
+  //         月末/来月末、25日まで（後ろの「まで・までに・〆」などは一緒に外す）
+  //   @業務名（前方一致も可）、#タグ（複数可）、!高 !中 !低、毎週/隔週/毎月15日/毎月末
+  var QP_WD = { "日": 0, "月": 1, "火": 2, "水": 3, "木": 4, "金": 5, "土": 6 };
+  var QP_SUF = "(?:までに|まで|迄|締め切り|締切|〆切|〆)?";
+  function qpD(s) { var p = s.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+  function qpS(d) { return d.toISOString().slice(0, 10); }
+  function qpAdd(s, n) { var d = qpD(s); d.setUTCDate(d.getUTCDate() + n); return qpS(d); }
+  function qpMk(y, m, d) {
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
+    return qpS(dt);
+  }
+  function qpLast(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function qpLabel(s) {
+    var d = qpD(s);
+    return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "(" + "日月火水木金土".charAt(d.getUTCDay()) + ")";
+  }
+
+  function parseQuick(text, projects, tagList, todayStr) {
+    var r = { task: "", project: "", tags: [], priority: "", due: "", repeat: "", repeat_day: "", hits: [] };
+    projects = projects || []; tagList = tagList || [];
+    var s = " " + String(text || "")
+      .replace(/[０-９＠＃！／：]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/\u3000/g, " ") + " ";
+    var T = qpD(todayStr), Y = T.getUTCFullYear(), M = T.getUTCMonth() + 1, DOW = T.getUTCDay();
+
+    // 優先度
+    s = s.replace(/(\s)!(高|中|低|high|mid|low|h|m|l)(?=\s)/i, function (m0, sp, p) {
+      r.priority = { "高": "high", "中": "mid", "低": "low", high: "high", mid: "mid", low: "low", h: "high", m: "mid", l: "low" }[p.toLowerCase()];
+      return sp;
+    });
+    // @業務名（一番長く一致する業務名。無ければ前方一致が1つだけの時）
+    s = s.replace(/(\s)@(\S+)/g, function (m0, sp, word) {
+      if (r.project) return m0;
+      var best = "";
+      projects.forEach(function (p) { if (p && word.indexOf(p) === 0 && p.length > best.length) best = p; });
+      if (!best) {
+        var c = projects.filter(function (p) { return p.indexOf(word) === 0; });
+        if (c.length !== 1) return m0;
+        best = c[0]; word = c[0];
+      }
+      r.project = best;
+      return sp + word.slice(best.length) + " ";
+    });
+    // #タグ（複数可）
+    s = s.replace(/(\s)#(\S+)/g, function (m0, sp, word) {
+      var best = null;
+      tagList.forEach(function (g) { if (g.name && word.indexOf(g.name) === 0 && (!best || g.name.length > best.name.length)) best = g; });
+      if (!best) {
+        var c = tagList.filter(function (g) { return g.name.indexOf(word) === 0; });
+        if (c.length !== 1) return m0;
+        best = c[0]; word = c[0].name;
+      }
+      if (r.tags.indexOf(best.id) < 0) r.tags.push(best.id);
+      return sp + word.slice(best.name.length) + " ";
+    });
+    // 繰り返し
+    s = s.replace(/毎月\s*(\d{1,2})\s*日/, function (m0, d) {
+      r.repeat = "毎月○日"; r.repeat_day = String(Math.min(31, Math.max(1, Number(d)))); return " ";
+    });
+    if (!r.repeat) s = s.replace(/毎月月?末/, function () { r.repeat = "毎月月末"; return " "; });
+    if (!r.repeat) s = s.replace(/隔週/, function () { r.repeat = "隔週"; return " "; });
+    if (!r.repeat) s = s.replace(/毎週/, function () { r.repeat = "毎週"; return " "; });
+
+    // 日付（最初に見つかった1つだけ）
+    var pats = [
+      [new RegExp("(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})日?" + QP_SUF), function (m) { return qpMk(+m[1], +m[2], +m[3]); }],
+      [new RegExp("(\\s)(\\d{1,2})(?:/|月)(\\d{1,2})日?" + QP_SUF), function (m) {
+        var d = qpMk(Y, +m[2], +m[3]);
+        if (d && d < qpAdd(todayStr, -60)) d = qpMk(Y + 1, +m[2], +m[3]);
+        return d;
+      }, true],
+      [new RegExp("(今日|本日|明後日|あさって|明日|あした)" + QP_SUF), function (m) {
+        return qpAdd(todayStr, { "今日": 0, "本日": 0, "明日": 1, "あした": 1, "明後日": 2, "あさって": 2 }[m[1]]);
+      }],
+      [new RegExp("(今週|来週|再来週)?\\s*(日|月|火|水|木|金|土)曜日?" + QP_SUF), function (m) {
+        var wd = QP_WD[m[2]];
+        if (!m[1] || m[1] === "今週") return qpAdd(todayStr, (wd - DOW + 7) % 7);
+        var nextMon = qpAdd(todayStr, ((8 - DOW) % 7) || 7);
+        return qpAdd(nextMon, (wd + 6) % 7 + (m[1] === "再来週" ? 7 : 0));
+      }],
+      [new RegExp("(\\d{1,3})\\s*(日|週間|か月|ヶ月|カ月|ケ月)後" + QP_SUF), function (m) {
+        var n = +m[1];
+        if (m[2] === "日") return qpAdd(todayStr, n);
+        if (m[2] === "週間") return qpAdd(todayStr, n * 7);
+        var mm = M - 1 + n, yy = Y + Math.floor(mm / 12); mm = mm % 12 + 1;
+        return qpMk(yy, mm, Math.min(T.getUTCDate(), qpLast(yy, mm)));
+      }],
+      [new RegExp("(来月末|今月末|月末)" + QP_SUF), function (m) {
+        if (m[1] === "来月末") { var y2 = M === 12 ? Y + 1 : Y, m2 = M === 12 ? 1 : M + 1; return qpMk(y2, m2, qpLast(y2, m2)); }
+        return qpMk(Y, M, qpLast(Y, M));
+      }],
+      [new RegExp("(\\s)(\\d{1,2})日(までに|まで|迄|〆)"), function (m) {
+        var n = +m[2];
+        var d = qpMk(Y, M, Math.min(n, qpLast(Y, M)));
+        if (d && d < todayStr) { var y3 = M === 12 ? Y + 1 : Y, m3 = M === 12 ? 1 : M + 1; d = qpMk(y3, m3, Math.min(n, qpLast(y3, m3))); }
+        return d;
+      }, true]
+    ];
+    for (var i = 0; i < pats.length; i++) {
+      var m = s.match(pats[i][0]);
+      if (!m) continue;
+      var d = pats[i][1](m);
+      if (!d) continue;
+      r.due = d;
+      var keep = pats[i][2] ? m[1] : ""; // 前の1文字（区切り）は残す
+      s = s.slice(0, m.index) + keep + " " + s.slice(m.index + m[0].length);
+      break;
+    }
+
+    // 繰り返しだけ指定されて日付が無いとき：最初の期限を決める
+    if (!r.due && r.repeat === "毎月○日") {
+      var rd = +r.repeat_day, c1 = qpMk(Y, M, Math.min(rd, qpLast(Y, M)));
+      if (c1 < todayStr) { var y4 = M === 12 ? Y + 1 : Y, m4 = M === 12 ? 1 : M + 1; c1 = qpMk(y4, m4, Math.min(rd, qpLast(y4, m4))); }
+      r.due = c1;
+    } else if (!r.due && r.repeat === "毎月月末") {
+      r.due = qpMk(Y, M, qpLast(Y, M));
+    }
+
+    r.task = s.replace(/\s+/g, " ").trim().replace(/^[、,，]+\s*/, "").replace(/\s*[、,，]+$/, "");
+    if (r.due) r.hits.push("📅 " + qpLabel(r.due));
+    if (r.project) r.hits.push("@" + r.project);
+    r.tags.forEach(function (id) {
+      var g = tagList.filter(function (x) { return x.id === id; })[0];
+      if (g) r.hits.push("#" + g.name);
+    });
+    if (r.priority) r.hits.push("!" + { high: "高", mid: "中", low: "低" }[r.priority]);
+    if (r.repeat) r.hits.push("🔁 " + (r.repeat === "毎月○日" ? "毎月" + r.repeat_day + "日" : r.repeat));
+    return r;
+  }
+  // </quick-parser>
+
   // ------------------------------------------------------------------
   // 操作（ops）のローカル適用：サーバーの applyOp_ と同じ動き
   // ------------------------------------------------------------------
@@ -881,9 +1200,15 @@ var BOOT = null;
         if (op.projects && op.projects.length) d.projects = op.projects.slice();
         break;
       case "setSettings":
+        var cm = Object.assign({}, (d.settings || {}).cardMarks || {}, (op.settings && op.settings.cardMarks) || {});
         d.settings = Object.assign({}, d.settings, op.settings);
+        d.settings.cardMarks = cm;
+        break;
+      case "setTags":
+        if (Array.isArray(op.tags)) d.tags = clone(op.tags);
         break;
     }
+    pruneTags(d);
     sortTasks(d.tasks);
   }
 
@@ -1058,7 +1383,8 @@ var BOOT = null;
       id: newId("c_"), task_id: t.id,
       completed_at: today() + " " + ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2),
       due: t.due, start_date: t.start_date || "", project: t.project, task: t.task,
-      repeat: t.repeat || "なし", repeat_day: t.repeat_day || "", memo: t.memo || ""
+      repeat: t.repeat || "なし", repeat_day: t.repeat_day || "", memo: t.memo || "",
+      priority: t.priority || "", tags: (t.tags || []).slice(), checklist: clone(t.checklist || [])
     };
     var ops = [{ type: "addCompleted", rec: rec }];
     var msg;
@@ -1070,6 +1396,9 @@ var BOOT = null;
         nx.start_date = addDays(nextDue, -lead);
       }
       nx.due = nextDue;
+      // 次回分は「未着手」に戻し、チェックリストのチェックを外す（サーバー completeTaskServer_ と同じ）
+      nx.status = "todo";
+      nx.checklist = (nx.checklist || []).map(function (c) { return { id: c.id, text: c.text, done: false }; });
       ops.push({ type: "upsertTask", task: nx });
       msg = "✓ 完了「" + t.task + "」→ 次回 " + md(nextDue);
     } else {
@@ -1077,6 +1406,32 @@ var BOOT = null;
       msg = "✓ 完了「" + t.task + "」";
     }
     commit(ops, msg, [{ type: "deleteCompleted", id: rec.id }, { type: "upsertTask", task: orig }]);
+  }
+
+  /** 完了済みを未完了に戻す（status：戻す先の列） */
+  function restoreCompleted(c, status) {
+    status = status === "doing" ? "doing" : "todo";
+    var existing = c.task_id && findTask(c.task_id);
+    if (existing && existing.repeat !== "なし") {
+      if (!confirm("繰り返しタスク「" + c.task + "」は次回分が残っています。\n期限を " + c.due + " に戻しますか？")) return;
+      var back = clone(existing); back.due = c.due; back.start_date = c.start_date || ""; back.status = status;
+      if (c.checklist && c.checklist.length) back.checklist = clone(c.checklist);
+      commit([{ type: "deleteCompleted", id: c.id }, { type: "upsertTask", task: back }], "↩ 戻しました「" + c.task + "」",
+        [{ type: "addCompleted", rec: clone(c) }, { type: "upsertTask", task: clone(existing) }]);
+    } else {
+      var t = { id: (c.task_id && !existing) ? c.task_id : newId("t_"), due: c.due || today(), start_date: c.start_date || "", project: c.project,
+        task: c.task, repeat: c.repeat || "なし", repeat_day: c.repeat_day || "", memo: c.memo || "", updated_at: "",
+        status: status, priority: c.priority || "", tags: (c.tags || []).slice(), checklist: clone(c.checklist || []) };
+      commit([{ type: "deleteCompleted", id: c.id }, { type: "upsertTask", task: t }], "↩ 戻しました「" + c.task + "」",
+        [{ type: "addCompleted", rec: clone(c) }, { type: "deleteTask", id: t.id }]);
+    }
+  }
+
+  function setStatus(id, st) {
+    var t = findTask(id);
+    if (!t || tStatus(t) === st) return;
+    var nx = clone(t); nx.status = st;
+    commit([{ type: "upsertTask", task: nx }], (st === "doing" ? "▶ 進行中へ「" : "◻ 未着手へ「") + t.task + "」", [{ type: "upsertTask", task: clone(t) }]);
   }
 
   function animateComplete(id, btn) {
@@ -1092,7 +1447,7 @@ var BOOT = null;
   function renderAll() {
     refreshProjectSelects();
     renderStats();
-    if (S.tab === "tasks") { renderList(); renderCal(); }
+    if (S.tab === "tasks") { renderList(); renderCal(); renderKanban(); }
     if (S.tab === "done") renderDone();
     if (S.tab === "settings") renderSettingsStatic();
     var n = S.data.tasks.filter(function (t) { var u = urg(t.due); return u === "over" || u === "today"; }).length;
@@ -1104,11 +1459,44 @@ var BOOT = null;
     var f = S.f;
     if (f.actionable && t.start_date && t.start_date > today()) return false;
     if (f.project && t.project !== f.project) return false;
+    if (f.tag && (t.tags || []).indexOf(f.tag) < 0) return false;
     if (f.q) {
       var q = f.q.toLowerCase();
-      if ((t.task + " " + t.memo + " " + t.project).toLowerCase().indexOf(q) < 0) return false;
+      var tagNames = (t.tags || []).map(function (id) { var g = tagById(id); return g ? "#" + g.name : ""; }).join(" ");
+      var chk = (t.checklist || []).map(function (c) { return c.text; }).join(" ");
+      if ((t.task + " " + (t.memo || "") + " " + t.project + " " + tagNames + " " + chk).toLowerCase().indexOf(q) < 0) return false;
     }
     return true;
+  }
+  /** 完了記録用（カンバンの完了列）：業務・タグ・検索だけ */
+  function passDoneFilter(c) {
+    var f = S.f;
+    if (f.project && c.project !== f.project) return false;
+    if (f.tag && (c.tags || []).indexOf(f.tag) < 0) return false;
+    if (f.q && (c.task + " " + (c.memo || "") + " " + c.project).toLowerCase().indexOf(f.q.toLowerCase()) < 0) return false;
+    return true;
+  }
+  function filteredTasks() {
+    var list = S.data.tasks.filter(passBaseFilter);
+    if (S.f.urg) list = list.filter(function (t) { return urg(t.due) === S.f.urg; });
+    if (S.f.date) list = list.filter(function (t) { return onDate(t, S.f.date); });
+    return list;
+  }
+
+  /** カードの印（優先度・タグ・チェック進捗）。最大4つ、多いときは3つ＋「…」 */
+  function marksHtml(t) {
+    var m = [];
+    if (markOn("priority") && PRIO_LABEL[t.priority]) m.push('<span class="mk p-' + t.priority + '">!' + PRIO_LABEL[t.priority] + "</span>");
+    if (markOn("tags")) (t.tags || []).forEach(function (id) {
+      var g = tagById(id);
+      if (g) m.push('<span class="mk tg" style="--tc:' + safeColor(g.color) + '">' + esc(g.name) + "</span>");
+    });
+    if (markOn("checklist")) {
+      var c = chkStat(t);
+      if (c.total) m.push('<span class="mk">☑ ' + c.done + "/" + c.total + "</span>");
+    }
+    if (m.length > 4) { m = m.slice(0, 3); m.push('<span class="mk more" title="印が多いため省略">…</span>'); }
+    return m.join("");
   }
   function onDate(t, d) {
     if (t.start_date && t.start_date <= t.due) return t.start_date <= d && d <= t.due;
@@ -1150,6 +1538,8 @@ var BOOT = null;
       '<span class="due">' + md(t.due) + '</span><span class="rel">' + relLabel(t.due) + "</span>";
     if (t.start_date) meta += '<span class="tag">' + (notyet ? "⏳" : "▶") + "着手 " + md(t.start_date) + "</span>";
     if (t.repeat && t.repeat !== "なし") meta += '<span class="tag">🔁' + esc(t.repeat === "毎月○日" ? "毎月" + t.repeat_day + "日" : t.repeat) + "</span>";
+    if (tStatus(t) === "doing") meta += '<span class="mk st-doing">▶ 進行中</span>';
+    meta += marksHtml(t);
     return '<div class="task u-' + u + (notyet ? " notyet" : "") + '" data-id="' + esc(t.id) + '">' +
       '<button class="chk" data-act="done" title="完了にする"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></button>' +
       '<div class="tbody" data-act="edit"><div class="ttl">' + esc(t.task) + '</div><div class="tmeta">' + meta + "</div>" +
@@ -1157,15 +1547,14 @@ var BOOT = null;
   }
 
   function renderList() {
-    var list = S.data.tasks.filter(passBaseFilter);
-    if (S.f.urg) list = list.filter(function (t) { return urg(t.due) === S.f.urg; });
-    if (S.f.date) list = list.filter(function (t) { return onDate(t, S.f.date); });
+    var list = filteredTasks();
 
     // 絞り込み表示
     var conds = [];
     if (S.f.urg) conds.push({ over: "期限超過", today: "今日", soon: "3日以内" }[S.f.urg]);
     if (S.f.date) conds.push(md(S.f.date));
     if (S.f.project) conds.push(S.f.project);
+    if (S.f.tag) { var fg = tagById(S.f.tag); if (fg) conds.push("#" + fg.name); }
     if (S.f.actionable) conds.push("着手可能");
     if (S.f.q) conds.push("「" + S.f.q + "」");
     var note = $("filterNote");
@@ -1193,6 +1582,151 @@ var BOOT = null;
         '<span class="cnt">' + items.length + '</span></div><div class="tasks">' + items.map(taskHtml).join("") + "</div></div>";
     });
     col.innerHTML = html;
+  }
+
+  // ------------------------------------------------------------------
+  // カンバン（未着手／進行中／完了）
+  // ------------------------------------------------------------------
+  function kbSort(a, b) {
+    if (sett().kanbanSort !== "due") {
+      var pa = prioRank(a), pb = prioRank(b);
+      if (pa !== pb) return pa - pb;
+    }
+    if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+    return a.task < b.task ? -1 : (a.task > b.task ? 1 : 0);
+  }
+
+  function kcardHtml(t) {
+    var u = urg(t.due);
+    var meta = '<span class="pj" style="--h:' + hue(t.project) + '">' + esc(t.project) + "</span>" +
+      '<span class="due">' + md(t.due) + '</span><span class="rel">' + relLabel(t.due) + "</span>" + marksHtml(t);
+    var c = chkStat(t);
+    var bar = (markOn("checklist") && c.total) ? '<div class="pbar"><i style="width:' + Math.round(c.done * 100 / c.total) + '%"></i></div>' : "";
+    return '<div class="kcard u-' + u + '" data-id="' + esc(t.id) + '"><div class="ttl">' + esc(t.task) + '</div><div class="tmeta">' + meta + "</div>" + bar + "</div>";
+  }
+
+  function renderKanban() {
+    if (S.prefs.view !== "kanban") return;
+    if (D && D.active) { S.kbStale = true; return; } // ドラッグ中は描き直さない
+    S.kbStale = false;
+    document.querySelectorAll("#kbSortSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.s === (sett().kanbanSort === "due" ? "due" : "priority")); });
+    var list = filteredTasks();
+    var cols = { todo: [], doing: [] };
+    list.forEach(function (t) { cols[tStatus(t)].push(t); });
+    cols.todo.sort(kbSort); cols.doing.sort(kbSort);
+    var td = today();
+    var done = S.data.completed.filter(function (c) { return (c.completed_at || "").slice(0, 10) === td && passDoneFilter(c); });
+    var defs = [
+      ["todo", "未着手", "var(--later)", cols.todo],
+      ["doing", "進行中", "var(--accent)", cols.doing],
+      ["done", "完了（今日）", "var(--ok)", done]
+    ];
+    $("board").innerHTML = defs.map(function (d) {
+      var cards = d[0] === "done"
+        ? d[3].map(function (c) {
+            return '<div class="kcard done" data-cid="' + esc(c.id) + '"><button class="kundo" data-act="kundo" title="未完了に戻す">↩</button>' +
+              '<div class="ttl">' + esc(c.task) + '</div><div class="tmeta"><span class="pj" style="--h:' + hue(c.project) + '">' + esc(c.project) +
+              "</span><span>" + esc((c.completed_at || "").slice(11)) + " 完了</span></div></div>";
+          }).join("")
+        : d[3].map(kcardHtml).join("");
+      if (!d[3].length) cards = '<div class="kempty">' + (d[0] === "done" ? "ここへドラッグで完了" : "ここへドラッグ") + "</div>";
+      return '<div class="kcol" data-st="' + d[0] + '"><div class="kcol-h" style="--c:' + d[2] + '"><span class="kdot"></span>' + d[1] +
+        '<span class="cnt">' + d[3].length + "</span>" + (d[0] !== "done" ? '<button class="kadd" data-kadd="' + d[0] + '">＋ 追加</button>' : "") +
+        '</div><div class="kcards">' + cards + "</div></div>";
+    }).join("");
+  }
+
+  // ドラッグ：マウスは少し動かしたら開始、タッチは長押し（約0.35秒）してから
+  var D = null;
+  function kbDown(e) {
+    var card = e.target.closest(".kcard");
+    if (!card || e.target.closest("button")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    D = { el: card, id: card.dataset.id || null, cid: card.dataset.cid || null, from: card.closest(".kcol").dataset.st,
+      sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", pid: e.pointerId, active: false };
+    if (D.touch) {
+      var d0 = D;
+      D.timer = setTimeout(function () { if (D === d0 && !D.active) kbStart(); }, 350);
+    }
+  }
+  function kbMove(e) {
+    if (!D || e.pointerId !== D.pid) return;
+    D.x = e.clientX; D.y = e.clientY;
+    if (!D.active) {
+      var dist = Math.abs(D.x - D.sx) + Math.abs(D.y - D.sy);
+      if (D.touch) { if (dist > 12) { clearTimeout(D.timer); D = null; } return; } // スクロールしたいだけ
+      if (dist < 6) return;
+      kbStart();
+    }
+    e.preventDefault();
+    kbTrack();
+  }
+  function kbStart() {
+    var r = D.el.getBoundingClientRect();
+    D.offX = D.sx - r.left; D.offY = D.sy - r.top;
+    var g = D.el.cloneNode(true);
+    g.classList.add("kghost");
+    g.style.setProperty("--w", r.width + "px");
+    document.body.appendChild(g);
+    D.ghost = g; D.active = true;
+    D.el.classList.add("dragging");
+    document.body.classList.add("dragmode");
+    if (D.touch && navigator.vibrate) { try { navigator.vibrate(15); } catch (er) { /* ignore */ } }
+    kbTrack();
+    var loop = function () { // 端に寄せたら横スクロール（スマホ）
+      if (!D || !D.active) return;
+      var b = $("board"), br = b.getBoundingClientRect();
+      if (b.scrollWidth > b.clientWidth) {
+        if (D.x < br.left + 36) b.scrollLeft -= 10;
+        else if (D.x > br.right - 36) b.scrollLeft += 10;
+      }
+      kbTrack();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  function kbTrack() {
+    D.ghost.style.left = (D.x - D.offX) + "px";
+    D.ghost.style.top = (D.y - D.offY) + "px";
+    var el = document.elementFromPoint(D.x, D.y);
+    var col = el ? el.closest(".kcol") : null;
+    if (!col) { // 列の下の余白でも、その列の幅の中なら落とせるように
+      var br = $("board").getBoundingClientRect();
+      if (D.y >= br.top - 10) document.querySelectorAll("#board .kcol").forEach(function (k) {
+        var r = k.getBoundingClientRect();
+        if (D.x >= r.left && D.x <= r.right) col = k;
+      });
+    }
+    if (col && col.dataset.st === D.from) col = null;
+    if (D.over !== col) {
+      if (D.over) D.over.classList.remove("over");
+      D.over = col;
+      if (col) col.classList.add("over");
+    }
+  }
+  function kbEnd(e, cancel) {
+    if (!D || (e && e.pointerId !== D.pid)) return;
+    clearTimeout(D.timer);
+    var d = D; D = null;
+    if (!d.active) return;
+    if (d.ghost) d.ghost.remove();
+    d.el.classList.remove("dragging");
+    if (d.over) d.over.classList.remove("over");
+    document.body.classList.remove("dragmode");
+    S.suppressClick = Date.now();
+    var to = !cancel && d.over ? d.over.dataset.st : null;
+    if (to) kbDrop(d, to);
+    else if (S.kbStale) renderKanban();
+  }
+  function kbDrop(d, to) {
+    if (d.id) {
+      if (to === "done") completeTask(d.id);
+      else setStatus(d.id, to);
+    } else if (d.cid && to !== "done") {
+      var c = S.data.completed.filter(function (x) { return x.id === d.cid; })[0];
+      if (c) restoreCompleted(c, to);
+      else renderKanban();
+    }
   }
 
   function renderCal() {
@@ -1265,6 +1799,13 @@ var BOOT = null;
     $("fProject").innerHTML = '<option value="">業務：すべて</option>' + opts;
     $("fProject").value = S.data.projects.indexOf(S.f.project) >= 0 ? S.f.project : "";
     if (!$("fProject").value) S.f.project = "";
+    var tags = S.data.tags || [];
+    $("fTag").innerHTML = '<option value="">タグ：すべて</option>' + tags.map(function (g) {
+      return '<option value="' + esc(g.id) + '">#' + esc(g.name) + "</option>";
+    }).join("");
+    if (!tagById(S.f.tag)) S.f.tag = "";
+    $("fTag").value = S.f.tag;
+    $("fTag").classList.toggle("hidden", !tags.length);
   }
 
   function renderSettingsStatic() {
@@ -1278,11 +1819,42 @@ var BOOT = null;
     $("sAutoCal").checked = s.autoCalSync !== false;
     $("sLastCal").textContent = S.lastCalSync || "未実行";
     $("sCounts").textContent = "タスク " + S.data.tasks.length + "件 ・ 完了済 " + S.data.completed.length + "件 ・ 業務名 " + S.data.projects.length + "件";
+    $("sAutoDoing").checked = s.autoDoing !== false;
+    document.querySelectorAll('#kbSortRadio input').forEach(function (r) { r.checked = r.value === (s.kanbanSort === "due" ? "due" : "priority"); });
+    $("sMarkPriority").checked = markOn("priority");
+    $("sMarkTags").checked = markOn("tags");
+    $("sMarkChecklist").checked = markOn("checklist");
+    renderTagAdmin();
     $("pjList").innerHTML = S.data.projects.map(function (p, i) {
       var used = S.data.tasks.filter(function (t) { return t.project === p; }).length;
       return '<div class="pj-row" data-i="' + i + '"><span class="pj" style="--h:' + hue(p) + '">●</span><span class="name">' + esc(p) +
         '</span><span class="kv">' + used + '件</span><button class="mini" data-pj="up">↑</button><button class="mini" data-pj="down">↓</button><button class="mini del" data-pj="del">✕</button></div>';
     }).join("");
+  }
+
+  // 管理：タグ一覧（入力中は描き直さない）
+  function renderTagAdmin() {
+    var nc = $("sNewTagColor").value;
+    $("sNewTagSw").innerHTML = TAG_COLORS.map(function (c) {
+      return '<button type="button" data-c="' + c + '" class="' + (c === nc ? "on" : "") + '" style="--tc:' + c + '" title="' + TAG_COLOR_NAMES[TAG_COLORS.indexOf(c)] + '"></button>';
+    }).join("");
+    if ($("tagList").contains(document.activeElement)) return;
+    var tags = S.data.tags || [];
+    $("tagList").innerHTML = tags.length ? tags.map(function (g, i) {
+      var used = S.data.tasks.filter(function (t) { return (t.tags || []).indexOf(g.id) >= 0; }).length;
+      return '<div class="tag-row" data-i="' + i + '"><span class="dotc" style="--tc:' + safeColor(g.color) + '"></span>' +
+        '<input class="field name" type="text" maxlength="30" value="' + esc(g.name) + '" data-g="name">' +
+        '<span class="kv">' + used + "件</span>" +
+        '<select class="sel" data-g="color" style="width:84px">' + TAG_COLORS.map(function (c, k) {
+          return '<option value="' + c + '"' + (c === safeColor(g.color) ? " selected" : "") + ">" + TAG_COLOR_NAMES[k] + "</option>";
+        }).join("") + (TAG_COLORS.indexOf(safeColor(g.color)) < 0 ? '<option value="' + safeColor(g.color) + '" selected>独自</option>' : "") + "</select>" +
+        '<button class="mini" data-g="up">↑</button><button class="mini" data-g="down">↓</button><button class="mini del" data-g="del">✕</button></div>';
+    }).join("") : '<div class="kv">タグはまだありません</div>';
+  }
+
+  function setTags(list, msg, extraUndo) {
+    var old = clone(S.data.tags || []);
+    commit([{ type: "setTags", tags: list }], msg, [{ type: "setTags", tags: old }].concat(extraUndo || []));
   }
 
   function renderAdmin() {
@@ -1313,7 +1885,7 @@ var BOOT = null;
   // ------------------------------------------------------------------
   // 編集シート
   // ------------------------------------------------------------------
-  function openSheet(id, presetDate) {
+  function openSheet(id, presetDate, presetStatus) {
     S.editId = id || null;
     var t = id ? findTask(id) : null;
     $("sheetTitle").textContent = t ? "タスクを編集" : "新しいタスク";
@@ -1329,14 +1901,89 @@ var BOOT = null;
     $("eRepeat").value = t ? (t.repeat || "なし") : "なし";
     $("eRepeatDay").value = t && t.repeat_day ? t.repeat_day : String(parse($("eDue").value).getDate());
     $("eMemo").value = t ? (t.memo || "") : "";
+    S.edit = {
+      status: t ? tStatus(t) : (presetStatus === "doing" ? "doing" : "todo"),
+      priority: t ? (t.priority || "") : "",
+      tags: t ? (t.tags || []).slice() : (S.f.tag ? [S.f.tag] : []),
+      checklist: t ? clone(t.checklist || []) : [],
+      base: null
+    };
+    // ひとこと入力は新規のときだけ
+    $("qWrap").classList.toggle("hidden", !!t);
+    $("eQuick").value = "";
+    $("qHits").innerHTML = "";
+    S.edit.base = { task: "", project: $("eProject").value, due: $("eDue").value, priority: S.edit.priority, tags: S.edit.tags.slice(),
+      repeat: "なし", repeat_day: $("eRepeatDay").value };
     $("eDelete").classList.toggle("hidden", !t);
     $("eComplete").classList.toggle("hidden", !t);
+    setMore(!!t || presetStatus === "doing");
     onRepeatChange();
+    renderSheetBits();
+    $("eChkNew").value = "";
     $("sheetBg").classList.add("open");
     autoGrowMemo();
-    if (!t) setTimeout(function () { $("eTask").focus(); }, 60);
+    if (!t) setTimeout(function () { $("eQuick").focus(); }, 60);
   }
-  function closeSheet() { $("sheetBg").classList.remove("open"); S.editId = null; }
+  function closeSheet() { $("sheetBg").classList.remove("open"); S.editId = null; S.edit = null; }
+  function setMore(open) {
+    $("eMore").classList.toggle("hidden", !open);
+    $("eMoreBtn").textContent = open ? "▾ 詳細を閉じる" : "▸ 詳細を開く（優先度・タグ・チェックリスト・メモなど）";
+    if (open) autoGrowMemo();
+  }
+
+  // 状態・優先度・タグ・チェックリストの表示（編集シート内）
+  function renderSheetBits() {
+    var E = S.edit; if (!E) return;
+    document.querySelectorAll("#eStatusSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.st === E.status); });
+    document.querySelectorAll("#ePrioSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === E.priority); });
+    var tags = S.data.tags || [];
+    $("eTags").innerHTML = tags.length ? tags.map(function (g) {
+      return '<button type="button" data-g="' + esc(g.id) + '" class="' + (E.tags.indexOf(g.id) >= 0 ? "on" : "") + '" style="--tc:' + safeColor(g.color) + '"><i></i>' + esc(g.name) + "</button>";
+    }).join("") : '<span class="none">タグはまだありません（管理タブ →「🏷 タグ」で追加）</span>';
+    renderChecklist();
+  }
+  function renderChecklist() {
+    var E = S.edit; if (!E) return;
+    $("eChk").innerHTML = E.checklist.map(function (c, i) {
+      return '<div class="chk-row' + (c.done ? " done" : "") + '" data-i="' + i + '"><input type="checkbox"' + (c.done ? " checked" : "") + '>' +
+        '<input type="text" maxlength="200" value="' + esc(c.text) + '">' +
+        '<button type="button" class="mini" data-k="up" title="上へ">↑</button><button type="button" class="mini" data-k="down" title="下へ">↓</button>' +
+        '<button type="button" class="mini del" data-k="del" title="削除">✕</button></div>';
+    }).join("");
+    updateChkCount();
+  }
+  function updateChkCount() {
+    var c = chkStat(S.edit);
+    $("eChkCount").textContent = c.total ? "（" + c.done + "/" + c.total + "）" : "";
+  }
+  function addChecklistItem() {
+    var v = $("eChkNew").value.trim();
+    if (!v || !S.edit) return;
+    if (S.edit.checklist.length >= 50) { toast("チェックリストは50項目までです", false, true); return; }
+    S.edit.checklist.push({ id: newId("k_"), text: v.slice(0, 200), done: false });
+    $("eChkNew").value = "";
+    renderChecklist();
+    $("eChkNew").focus();
+  }
+
+  // ひとこと入力 → 下の欄へ反映
+  function onQuickInput() {
+    var E = S.edit; if (!E) return;
+    var r = parseQuick($("eQuick").value, S.data.projects, S.data.tags || [], today());
+    var B = E.base;
+    $("eTask").value = r.task || B.task;
+    $("eProject").value = r.project || B.project;
+    $("eDue").value = r.due || B.due;
+    E.priority = r.priority || B.priority;
+    E.tags = r.tags.length ? r.tags.slice() : B.tags.slice();
+    $("eRepeat").value = r.repeat || B.repeat;
+    $("eRepeatDay").value = r.repeat_day || (r.repeat === "毎月○日" ? "1" : String(parse($("eDue").value).getDate()));
+    if ($("eStart").value && $("eStart").value > $("eDue").value) $("eStart").value = "";
+    onRepeatChange();
+    renderSheetBits();
+    $("qHits").innerHTML = r.hits.map(function (h) { return '<span class="mk q">' + esc(h) + "</span>"; }).join("") +
+      (r.hits.length ? "" : ($("eQuick").value.trim() ? '<span class="mk">日付・@業務・#タグ・!優先度 は見つかりません（そのままタスク名に）</span>' : ""));
+  }
   // メモ欄：行数に合わせて高さを自動調整（画面の6割まで。それ以上はスクロール）
   function autoGrowMemo() {
     var el = $("eMemo");
@@ -1349,17 +1996,26 @@ var BOOT = null;
   function onRepeatChange() { $("eRepeatDayWrap").classList.toggle("hidden", $("eRepeat").value !== "毎月○日"); }
 
   function saveSheet() {
+    var E = S.edit; if (!E) return;
+    if (!$("eTask").value.trim() && $("eQuick").value.trim() && !S.editId) onQuickInput();
     var name = $("eTask").value.trim(), due = $("eDue").value, start = $("eStart").value;
-    if (!name) { toast("タスク内容を入力してください", false, true); $("eTask").focus(); return; }
+    if (!name) { toast("タスク内容を入力してください", false, true); ($("qWrap").classList.contains("hidden") ? $("eTask") : $("eQuick")).focus(); return; }
     if (!due) { toast("期限を指定してください", false, true); return; }
-    if (start && start > due) { toast("着手日は期限以前にしてください", false, true); return; }
+    if (start && start > due) { toast("着手日は期限以前にしてください", false, true); setMore(true); return; }
     var rep = $("eRepeat").value;
     var rd = Math.max(1, Math.min(31, Number($("eRepeatDay").value) || 1));
     var old = S.editId ? findTask(S.editId) : null;
+    var validTag = {};
+    (S.data.tags || []).forEach(function (g) { validTag[g.id] = true; });
     var t = {
       id: old ? old.id : newId("t_"),
       due: due, start_date: start, project: $("eProject").value || "一般業務", task: name,
       repeat: rep, repeat_day: rep === "毎月○日" ? String(rd) : "", memo: $("eMemo").value.replace(/\s+$/, ""),
+      status: E.status === "doing" ? "doing" : "todo",
+      priority: PRIO_LABEL[E.priority] ? E.priority : "",
+      tags: E.tags.filter(function (id) { return validTag[id]; }),
+      checklist: E.checklist.map(function (c) { return { id: c.id, text: String(c.text || "").trim().slice(0, 200), done: !!c.done }; })
+        .filter(function (c) { return c.text; }),
       updated_at: old ? old.updated_at : ""
     };
     S.prefs.lastProject = t.project; lsSet(LS_PREFS, S.prefs);
@@ -1374,6 +2030,7 @@ var BOOT = null;
     else if (q === "eom") { var e = parse(td); v = fmt(new Date(e.getFullYear(), e.getMonth() + 1, 0)); }
     else v = addDays(td, Number(q));
     $("eDue").value = v;
+    if (S.edit && S.edit.base) S.edit.base.due = v;
     if ($("eStart").value && $("eStart").value > v) $("eStart").value = "";
   }
 
@@ -1400,11 +2057,15 @@ var BOOT = null;
   }
 
   function setView(v) {
+    if (["list", "kanban", "cal", "both"].indexOf(v) < 0) v = "both";
     S.prefs.view = v; lsSet(LS_PREFS, S.prefs);
     document.querySelectorAll("#viewSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
+    var kb = v === "kanban";
     $("listCol").classList.toggle("hidden", v === "cal");
     $("calCol").classList.toggle("hidden", v === "list");
-    $("split").className = "split v-" + v;
+    $("split").className = "split v-" + v + (kb ? " hidden" : "");
+    $("kanbanWrap").classList.toggle("hidden", !kb);
+    if (kb) renderKanban();
   }
 
   function applyTheme() {
@@ -1464,13 +2125,14 @@ var BOOT = null;
       renderAll();
     };
     var qT;
-    $("fq").oninput = function () { clearTimeout(qT); qT = setTimeout(function () { S.f.q = $("fq").value.trim(); renderList(); renderCal(); }, 150); };
-    $("fProject").onchange = function () { S.f.project = this.value; renderList(); renderCal(); };
-    $("fActionable").onclick = function () { S.f.actionable = !S.f.actionable; this.classList.toggle("on", S.f.actionable); renderList(); renderCal(); };
+    $("fq").oninput = function () { clearTimeout(qT); qT = setTimeout(function () { S.f.q = $("fq").value.trim(); renderList(); renderCal(); renderKanban(); }, 150); };
+    $("fProject").onchange = function () { S.f.project = this.value; renderList(); renderCal(); renderKanban(); };
+    $("fTag").onchange = function () { S.f.tag = this.value; renderList(); renderCal(); renderKanban(); };
+    $("fActionable").onclick = function () { S.f.actionable = !S.f.actionable; this.classList.toggle("on", S.f.actionable); renderList(); renderCal(); renderKanban(); };
     $("filterNote").onclick = function (e) {
       if (e.target.id !== "clearFilter") return;
-      S.f = { q: "", project: "", actionable: false, urg: "", date: null };
-      $("fq").value = ""; $("fProject").value = ""; $("fActionable").classList.remove("on");
+      S.f = { q: "", project: "", tag: "", actionable: false, urg: "", date: null };
+      $("fq").value = ""; $("fProject").value = ""; $("fTag").value = ""; $("fActionable").classList.remove("on");
       renderAll();
     };
 
@@ -1482,11 +2144,40 @@ var BOOT = null;
       else openSheet(row.dataset.id);
     };
 
+    // カンバン
+    var board = $("board");
+    board.addEventListener("pointerdown", kbDown);
+    window.addEventListener("pointermove", kbMove, { passive: false });
+    window.addEventListener("pointerup", function (e) { kbEnd(e, false); });
+    window.addEventListener("pointercancel", function (e) { kbEnd(e, true); });
+    // ドラッグ中はスマホの画面スクロールを止める
+    document.addEventListener("touchmove", function (e) { if (D && D.active && e.cancelable) e.preventDefault(); }, { passive: false });
+    board.addEventListener("contextmenu", function (e) { if (e.target.closest(".kcard")) e.preventDefault(); });
+    board.onclick = function (e) {
+      if (Date.now() - S.suppressClick < 400) return;
+      var add = e.target.closest("[data-kadd]");
+      if (add) { openSheet(null, S.f.date && S.f.date >= today() ? S.f.date : null, add.dataset.kadd); return; }
+      var card = e.target.closest(".kcard"); if (!card) return;
+      if (card.dataset.cid) {
+        if (e.target.closest("[data-act=kundo]")) {
+          var c = S.data.completed.filter(function (x) { return x.id === card.dataset.cid; })[0];
+          if (c) restoreCompleted(c, "todo");
+        }
+        return;
+      }
+      openSheet(card.dataset.id);
+    };
+    var setKbSort = function (v) {
+      if (v === (sett().kanbanSort === "due" ? "due" : "priority")) return;
+      commit([{ type: "setSettings", settings: { kanbanSort: v } }], v === "due" ? "並び順：期限順" : "並び順：優先度→期限", null);
+    };
+    document.querySelectorAll("#kbSortSeg button").forEach(function (b) { b.onclick = function () { setKbSort(b.dataset.s); }; });
+
     $("calCol").onclick = function (e) {
       var nav = e.target.closest("[data-cal]");
       if (nav) {
         var n = Number(nav.dataset.cal);
-        if (n === 0) { S.calStart = defaultCalStart(); S.f.date = null; renderList(); }
+        if (n === 0) { S.calStart = defaultCalStart(); S.f.date = null; renderList(); renderKanban(); }
         else S.calStart.setDate(S.calStart.getDate() + n * 7);
         renderCal(); return;
       }
@@ -1515,25 +2206,70 @@ var BOOT = null;
       var c = S.data.completed.find(function (x) { return x.id === cid; });
       if (!c) return;
       if (b.dataset.act === "restore") {
-        var existing = c.task_id && findTask(c.task_id);
-        if (existing && existing.repeat !== "なし") {
-          if (!confirm("繰り返しタスク「" + c.task + "」は次回分が残っています。\n期限を " + c.due + " に戻しますか？")) return;
-          var back = clone(existing); back.due = c.due; back.start_date = c.start_date || "";
-          commit([{ type: "deleteCompleted", id: c.id }, { type: "upsertTask", task: back }], "↩ 戻しました「" + c.task + "」",
-            [{ type: "addCompleted", rec: clone(c) }, { type: "upsertTask", task: clone(existing) }]);
-        } else {
-          var t = { id: (c.task_id && !existing) ? c.task_id : newId("t_"), due: c.due || today(), start_date: c.start_date || "", project: c.project,
-            task: c.task, repeat: c.repeat || "なし", repeat_day: c.repeat_day || "", memo: c.memo || "", updated_at: "" };
-          commit([{ type: "deleteCompleted", id: c.id }, { type: "upsertTask", task: t }], "↩ 戻しました「" + c.task + "」",
-            [{ type: "addCompleted", rec: clone(c) }, { type: "deleteTask", id: t.id }]);
-        }
+        restoreCompleted(c, "todo");
       } else {
         commit([{ type: "deleteCompleted", id: c.id }], "削除しました", [{ type: "addCompleted", rec: clone(c) }]);
       }
     };
 
     // シート
-    $("eRepeat").onchange = onRepeatChange;
+    $("eRepeat").onchange = function () { onRepeatChange(); if (S.edit) S.edit.base.repeat = this.value; };
+    $("eQuick").addEventListener("input", onQuickInput);
+    $("eQuick").onkeydown = function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); saveSheet(); } };
+    $("eProject").onchange = function () { if (S.edit) S.edit.base.project = this.value; };
+    $("eDue").onchange = function () { if (S.edit) S.edit.base.due = this.value; };
+    $("eTask").addEventListener("input", function () { if (S.edit) S.edit.base.task = this.value; });
+    $("eMoreBtn").onclick = function () { setMore($("eMore").classList.contains("hidden")); };
+    $("eStatusSeg").onclick = function (e) {
+      var b = e.target.closest("[data-st]"); if (!b || !S.edit) return;
+      S.edit.status = b.dataset.st; renderSheetBits();
+    };
+    $("ePrioSeg").onclick = function (e) {
+      var b = e.target.closest("[data-p]"); if (!b || !S.edit) return;
+      S.edit.priority = b.dataset.p; S.edit.base.priority = b.dataset.p; renderSheetBits();
+    };
+    $("eTags").onclick = function (e) {
+      var b = e.target.closest("[data-g]"); if (!b || !S.edit) return;
+      var id = b.dataset.g, i = S.edit.tags.indexOf(id);
+      if (i >= 0) S.edit.tags.splice(i, 1); else S.edit.tags.push(id);
+      S.edit.base.tags = S.edit.tags.slice();
+      renderSheetBits();
+    };
+    $("eChkAdd").onclick = addChecklistItem;
+    $("eChkNew").onkeydown = function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addChecklistItem(); } };
+    $("eChk").addEventListener("change", function (e) {
+      if (e.target.type !== "checkbox" || !S.edit) return;
+      var i = Number(e.target.closest(".chk-row").dataset.i), c = S.edit.checklist[i];
+      if (!c) return;
+      c.done = e.target.checked;
+      e.target.closest(".chk-row").classList.toggle("done", c.done);
+      // チェックが入ったら「進行中」へ（管理タブで切替可）
+      if (c.done && S.edit.status === "todo" && sett().autoDoing !== false) {
+        S.edit.status = "doing";
+        document.querySelectorAll("#eStatusSeg button").forEach(function (b) { b.classList.toggle("on", b.dataset.st === "doing"); });
+        toast("▶ 状態を「進行中」にしました（保存で確定）");
+      }
+      updateChkCount();
+    });
+    $("eChk").addEventListener("input", function (e) {
+      if (e.target.type !== "text" || !S.edit) return;
+      var c = S.edit.checklist[Number(e.target.closest(".chk-row").dataset.i)];
+      if (c) c.text = e.target.value;
+    });
+    $("eChk").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.isComposing && e.target.type === "text") { e.preventDefault(); $("eChkNew").focus(); }
+    });
+    $("eChk").onclick = function (e) {
+      var b = e.target.closest("[data-k]"); if (!b || !S.edit) return;
+      var L = S.edit.checklist, i = Number(b.closest(".chk-row").dataset.i);
+      if (b.dataset.k === "del") L.splice(i, 1);
+      else {
+        var j = b.dataset.k === "up" ? i - 1 : i + 1;
+        if (j < 0 || j >= L.length) return;
+        var tmp = L[i]; L[i] = L[j]; L[j] = tmp;
+      }
+      renderChecklist();
+    };
     $("eMemo").addEventListener("input", function () {
       // 入力中の行が隠れないよう、シートのスクロール位置を保ったまま伸ばす
       var sheet = this.closest(".sheet"), st = sheet.scrollTop;
@@ -1638,6 +2374,69 @@ var BOOT = null;
         setProjects(list, null);
       }
     };
+
+    // 管理：タグ
+    $("sNewTagSw").onclick = function (e) {
+      var b = e.target.closest("[data-c]"); if (!b) return;
+      $("sNewTagColor").value = b.dataset.c; renderTagAdmin();
+    };
+    $("sAddTag").onclick = function () {
+      var v = $("sNewTag").value.replace(/[\s#@!！＃＠]+/g, "").slice(0, 30);
+      if (!v) { toast("タグ名を入力してください（空白・# @ ! は使えません）", false, true); return; }
+      var tags = S.data.tags || [];
+      if (tags.some(function (g) { return g.name === v; })) { toast("同じ名前のタグがあります", false, true); return; }
+      if (tags.length >= 50) { toast("タグは50個までです", false, true); return; }
+      $("sNewTag").value = "";
+      var nextColor = TAG_COLORS[(tags.length + 1) % TAG_COLORS.length];
+      var col = safeColor($("sNewTagColor").value);
+      $("sNewTagColor").value = nextColor;
+      setTags(tags.concat([{ id: newId("g_"), name: v, color: col }]), "タグ「" + v + "」を追加しました");
+    };
+    $("sNewTag").onkeydown = function (e) { if (e.key === "Enter" && !e.isComposing) $("sAddTag").onclick(); };
+    $("tagList").addEventListener("change", function (e) {
+      var el = e.target.closest("[data-g]"); if (!el) return;
+      var i = Number(el.closest(".tag-row").dataset.i), list = clone(S.data.tags || []), g = list[i];
+      if (!g) return;
+      if (el.dataset.g === "name") {
+        var v = el.value.replace(/[\s#@!！＃＠]+/g, "").slice(0, 30);
+        if (!v || v === g.name) { el.value = g.name; return; }
+        if (list.some(function (x, k) { return k !== i && x.name === v; })) { toast("同じ名前のタグがあります", false, true); el.value = g.name; return; }
+        g.name = v; el.blur();
+        setTags(list, "タグ名を「" + v + "」に変更しました");
+      } else if (el.dataset.g === "color") {
+        g.color = safeColor(el.value);
+        setTags(list, null);
+      }
+    });
+    $("tagList").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.isComposing && e.target.dataset.g === "name") e.target.blur();
+    });
+    $("tagList").onclick = function (e) {
+      var b = e.target.closest("button[data-g]"); if (!b) return;
+      var i = Number(b.closest(".tag-row").dataset.i), list = clone(S.data.tags || []), g = list[i];
+      if (!g) return;
+      if (b.dataset.g === "del") {
+        var users = S.data.tasks.filter(function (t) { return (t.tags || []).indexOf(g.id) >= 0; });
+        if (!confirm("タグ「" + g.name + "」を削除しますか？" + (users.length ? "\n（付いているタスク " + users.length + "件からも外れます）" : ""))) return;
+        list.splice(i, 1);
+        setTags(list, "タグ「" + g.name + "」を削除しました", users.map(function (t) { return { type: "upsertTask", task: clone(t) }; }));
+      } else {
+        var j = b.dataset.g === "up" ? i - 1 : i + 1;
+        if (j < 0 || j >= list.length) return;
+        var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+        setTags(list, null);
+      }
+    };
+    // 管理：カンバン・カードの表示
+    $("sAutoDoing").onchange = function () {
+      commit([{ type: "setSettings", settings: { autoDoing: this.checked } }], this.checked ? "チェックで自動的に進行中へ：ON" : "チェックで自動的に進行中へ：OFF", null);
+    };
+    document.querySelectorAll('#kbSortRadio input').forEach(function (r) { r.onchange = function () { setKbSort(r.value); }; });
+    var setMarks = function () {
+      commit([{ type: "setSettings", settings: { cardMarks: {
+        priority: $("sMarkPriority").checked, tags: $("sMarkTags").checked, checklist: $("sMarkChecklist").checked } } }], "カードの印の表示を変更しました", null);
+    };
+    $("sMarkPriority").onchange = $("sMarkTags").onchange = $("sMarkChecklist").onchange = setMarks;
 
     // 管理：バックアップ・通知・トリガー
     $("sBackup").onclick = function () {

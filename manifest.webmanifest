@@ -1,6 +1,6 @@
 {
-  "name": "MyTasks",
-  "short_name": "MyTasks",
+  "name": "TaskDeck",
+  "short_name": "TaskDeck",
   "description": "自分専用タスクリスト",
   "lang": "ja",
   "start_url": "./",
