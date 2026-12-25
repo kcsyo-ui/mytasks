@@ -659,7 +659,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
     <div class="brand">
       <div class="logo">✓</div>
       <div class="brand-name">TaskDeck</div>
-      <span class="ver" id="verChip">4.5.0</span>
+      <span class="ver" id="verChip">4.5.1</span>
     </div>
     <div class="spacer"></div>
     <div id="syncPill" class="sync-pill" title="保存状態"><span class="dot"></span><span id="syncText">準備中</span></div>
@@ -1008,7 +1008,7 @@ body.desktop .web-only,body.pages .web-only{display:none!important}
             <label><input type="radio" name="theme" value="dark">ダーク</label>
           </div>
         </div>
-        <div class="kv">TaskDeck <b id="sVer">4.5.0</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
+        <div class="kv">TaskDeck <b id="sVer">4.5.1</b> ・ ショートカット：N=新規 / Esc=閉じる / Ctrl+Enter=保存</div>
       </div>
 
     </div>
@@ -1480,7 +1480,16 @@ var BOOT = null;
   }
 
   function parseQuick(text, projects, tagList, todayStr) {
-    var r = { task: "", project: "", cats: [], tags: [], priority: "", due: "", repeat: "", repeat_day: "", hits: [] };
+    var r = { task: "", project: "", cats: [], tags: [], priority: "", due: "", repeat: "", repeat_day: "", hits: [], missingPj: "" };
+    // 業務名の当てはめ：完全一致 → 前方一致（1つだけ）→ 名前の途中に含む（1つだけ）
+    var findPj = function (w) {
+      if (!w) return "";
+      if (projects.indexOf(w) >= 0) return w;
+      var c = projects.filter(function (p) { return p.indexOf(w) === 0; });
+      if (c.length === 1) return c[0];
+      c = projects.filter(function (p) { return p.indexOf(w) > 0; });
+      return c.length === 1 ? c[0] : "";
+    };
     projects = projects || []; tagList = tagList || [];
     var s = " " + String(text || "")
       .replace(/[０-９＠＃！／：]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
@@ -1497,9 +1506,8 @@ var BOOT = null;
       if (r.project) return m0;
       // @業務名/大分類/中分類/小分類
       if (/[\/／]/.test(word)) {
-        var segs = word.split(/[\/／]/), w0 = segs[0], hit = projects.indexOf(w0) >= 0 ? w0 : "";
-        if (!hit) { var c0 = projects.filter(function (p) { return p.indexOf(w0) === 0; }); if (c0.length === 1) hit = c0[0]; }
-        if (!hit) return m0;
+        var segs = word.split(/[\/／]/), w0 = segs[0], hit = findPj(w0);
+        if (!hit) { r.missingPj = w0; return sp + " "; } // 見つからない業務名はタスク名に残さない
         r.project = hit;
         r.cats = segs.slice(1, 4).map(function (x) { return x.replace(/\s+/g, " ").trim().slice(0, 40); });
         while (r.cats.length && !r.cats[r.cats.length - 1]) r.cats.pop();
@@ -1508,9 +1516,9 @@ var BOOT = null;
       var best = "";
       projects.forEach(function (p) { if (p && word.indexOf(p) === 0 && p.length > best.length) best = p; });
       if (!best) {
-        var c = projects.filter(function (p) { return p.indexOf(word) === 0; });
-        if (c.length !== 1) return m0;
-        best = c[0]; word = c[0];
+        var f = findPj(word);
+        if (!f) { r.missingPj = word; return sp + " "; } // 見つからない業務名はタスク名に残さない
+        best = f; word = f;
       }
       r.project = best;
       return sp + word.slice(best.length) + " ";
@@ -2910,7 +2918,7 @@ var BOOT = null;
       return l.replace(/^\s*(```.*|📌.*TaskDeck.*)$/i, "").replace(/^\s*([-*・●○■□▪︎]|\d+[.)．、]|\[\s?[xX ]?\s?\])\s*/, "").trim();
     }).filter(function (l) { return l && l.length <= 300; }).slice(0, 50).map(function (l) {
       var r = parseQuick(l, S.data.projects, S.data.tags || [], td);
-      var unknownPj = /(^|\s)[@＠]\S+/.test(" " + r.task);
+      var unknownPj = !!r.missingPj || /(^|\s)[@＠]\S+/.test(" " + r.task);
       if (unknownPj) r.task = (" " + r.task).replace(/(^|\s)[@＠]\S+/g, " ").replace(/\s+/g, " ").trim(); // 業務名は右の欄で選ぶ
       return { on: !!r.task, src: l, task: r.task, due: r.due || "", project: r.project || lastPj, pjFound: !!r.project, unknownPj: unknownPj,
         tags: r.tags, priority: r.priority, repeat: r.repeat, repeat_day: r.repeat_day, cats: r.cats || [] };
@@ -3763,7 +3771,8 @@ var BOOT = null;
     onRepeatChange();
     renderSheetBits();
     $("qHits").innerHTML = r.hits.map(function (h) { return '<span class="mk q">' + esc(h) + "</span>"; }).join("") +
-      (r.hits.length ? "" : ($("eQuick").value.trim() ? '<span class="mk">日付・@業務・#タグ・!優先度 は見つかりません（そのままタスク名に）</span>' : ""));
+      (r.missingPj ? '<button type="button" class="mk w-over" data-addpj="' + esc(r.missingPj) + '" title="押すと業務名に追加します">業務名「' + esc(r.missingPj) + '」がありません（押すと追加）</button>' : "") +
+      (r.hits.length || r.missingPj ? "" : ($("eQuick").value.trim() ? '<span class="mk">日付・@業務・#タグ・!優先度 は見つかりません（そのままタスク名に）</span>' : ""));
   }
   // メモ欄：行数に合わせて高さを自動調整（画面の6割まで。それ以上はスクロール）
   function autoGrowMemo() {
@@ -4255,6 +4264,16 @@ var BOOT = null;
     };
     $("eDue").onchange = function () { if (S.edit) { S.edit.base.due = this.value; applyLead(); } };
     $("eTask").addEventListener("input", function () { if (S.edit) S.edit.base.task = this.value; });
+    $("qHits").onclick = function (e) {
+      var b = e.target.closest("[data-addpj]"); if (!b) return;
+      var name = b.dataset.addpj.replace(/[\/／]/g, "・").trim().slice(0, 60);
+      if (!name || S.data.projects.indexOf(name) >= 0) return;
+      if (!confirm("業務名「" + name + "」を追加しますか？")) return;
+      var old = S.data.projects.slice();
+      commit([{ type: "setProjects", projects: old.concat([name]) }], "業務名「" + name + "」を追加しました", [{ type: "setProjects", projects: old }]);
+      $("eProject").insertAdjacentHTML("beforeend", '<option value="' + esc(name) + '">' + esc(name) + "</option>");
+      onQuickInput();
+    };
     $("eMoreBtn").onclick = function () { setMore($("eMore").classList.contains("hidden")); };
     $("eStatusSeg").onclick = function (e) {
       var b = e.target.closest("[data-st]"); if (!b || !S.edit) return;
